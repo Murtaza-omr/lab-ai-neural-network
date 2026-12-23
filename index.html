@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-mz-theme="atom">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB 04 — مختبر الشبكات العصبية البصري | AI Neural Network Visual Lab — المطور مرتضى</title>
+<meta name="description" content="LAB 04 AI Neural Network Visual Lab — MURTAZA ENGINEERING & TECHNOLOGY LABS. Real in-browser neural network: forward/backpropagation, gradient descent, regression, decision trees, K-means, CSV import, image colour-feature classification, over/underfitting, activation comparison. Developer Mortada / المطور مرتضى.">
+<meta name="author" content="Developer Mortada / المطور مرتضى">
+<meta property="og:title" content="LAB 04 — AI Neural Network Visual Lab | مختبر الشبكات العصبية البصري">
+<meta property="og:description" content="Real neural-network training in your browser: backprop, gradient descent, trees, K-means, CSV, image features. MURTAZA ENGINEERING & TECHNOLOGY LABS — Developer Mortada.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://murtaza-omr.github.io/lab-ai-neural-network/">
+<style>
+:root{--bg:#050b18;--bg2:#0a1428;--card:rgba(16,28,52,.82);--card2:rgba(22,38,70,.9);--line:rgba(56,225,255,.22);
+--txt:#eaf4ff;--mut:#9db8d8;--em:#34ffb2;--cy:#38e1ff;--vi:#8a7dff;--pk:#ff5ea8;--am:#ffc857;--rd:#ff4d5e;
+--grad:linear-gradient(90deg,#34ffb2,#38e1ff,#8a7dff,#ff5ea8)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:
+ radial-gradient(1100px 600px at 85% -10%,rgba(138,125,255,.20),transparent 60%),
+ radial-gradient(900px 550px at 8% 0%,rgba(52,255,178,.13),transparent 55%),
+ linear-gradient(180deg,var(--bg),var(--bg2) 45%,#060d1d);color:var(--txt);line-height:1.65;overflow-x:hidden}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 14px 120px}
+a{color:var(--cy)}
+header.top{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px) saturate(1.4);background:rgba(5,11,24,.78);border-bottom:1px solid var(--line)}
+.topin{max-width:1180px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:.04em;font-size:.95rem}
+.brand small{display:block;color:var(--mut);font-weight:600;letter-spacing:.14em;font-size:.68rem}
+.topin nav{display:flex;gap:6px;flex-wrap:wrap;margin-inline-start:auto}
+.topin nav a{color:var(--txt);text-decoration:none;font-size:.85rem;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(56,225,255,.06)}
+#langBtn{cursor:pointer;border:1px solid var(--line);background:var(--grad);color:#04121f;font-weight:900;border-radius:999px;padding:7px 16px;font-size:.9rem}
+.hero{text-align:center;padding:34px 8px 8px}
+.hero .kick{letter-spacing:.3em;color:var(--em);font-weight:800;font-size:.78rem}
+h1{font-size:clamp(1.7rem,5.4vw,3.1rem);line-height:1.25;margin:.35em 0 .2em;font-weight:950}
+.hero p{color:var(--mut);max-width:820px;margin:8px auto}
+.credit{font-weight:900;color:#fff}
+.credit span{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.banner{margin:16px auto 4px;max-width:920px;border:1px dashed rgba(255,200,87,.65);background:rgba(255,200,87,.09);
+ color:#ffe3a3;border-radius:14px;padding:10px 14px;font-size:.92rem}
+.banner b{color:var(--am)}
+section{margin-top:26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 14px 40px rgba(0,0,0,.4)}
+h2{margin:0 0 6px;font-size:1.45rem;font-weight:920}
+h3{margin:14px 0 6px;font-size:1.05rem}
+.lead{color:var(--mut);margin:4px 0 12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin:14px 0}
+.kpi{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.kpi .v{font-size:1.45rem;font-weight:950;font-variant-numeric:tabular-nums;
+ background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.kpi .l{color:var(--mut);font-size:.8rem;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:860px){.grid2,.grid3{grid-template-columns:1fr}}
+.grid2>*,.grid3>*{min-width:0}
+@media(max-width:640px){.brand{font-size:.8rem}.brand small{font-size:.58rem;letter-spacing:.08em}.topin{gap:6px;padding:8px 10px}.topin nav a{padding:8px 10px;font-size:.8rem}#langBtn{padding:8px 12px}.hero .kick{letter-spacing:.18em;font-size:.7rem}}
+canvas.plot{width:100%;height:auto;aspect-ratio:16/10;display:block;background:rgba(3,8,18,.75);border:1px solid var(--line);border-radius:14px}
+canvas.plot.tall{aspect-ratio:560/520}
+canvas.plot.short{aspect-ratio:16/8}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+label.f{display:block;font-size:.82rem;color:var(--mut);font-weight:700}
+label.f output{color:var(--em);font-weight:900}
+input,select,textarea{width:100%;margin-top:4px;background:rgba(3,8,18,.8);color:var(--txt);border:1px solid var(--line);
+ border-radius:10px;padding:9px 10px;font:inherit;font-size:16px}
+input[type=range]{padding:0;accent-color:var(--em)}
+.btn{cursor:pointer;border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:900;color:#04121f;
+ background:var(--grad);box-shadow:0 6px 22px rgba(56,225,255,.25)}
+.btn.alt{background:rgba(56,225,255,.12);color:var(--txt);border:1px solid var(--line);box-shadow:none}
+.btn.warn{background:linear-gradient(90deg,#ffc857,#ff5ea8)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 4px}
+.tabs button{cursor:pointer;font:inherit;font-weight:850;font-size:.9rem;min-height:44px;color:var(--txt);background:rgba(56,225,255,.07);
+ border:1px solid var(--line);border-radius:999px;padding:8px 14px}
+.tabs button.on{background:var(--grad);color:#04121f;border-color:transparent}
+.tabpage{display:none}
+.tabpage.on{display:block}
+table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid rgba(56,225,255,.16);padding:6px 8px;text-align:center}
+th{background:rgba(56,225,255,.1)}
+.scrollx{overflow-x:auto}
+.log{background:rgba(3,8,18,.8);border:1px solid var(--line);border-radius:14px;padding:10px 12px;height:150px;overflow:auto;
+ font-size:.86rem;color:#c9e7ff}
+.log div{border-bottom:1px dashed rgba(56,225,255,.12);padding:3px 0}
+.eq{font-family:ui-monospace,Menlo,Consolas,monospace;background:rgba(3,8,18,.8);border:1px solid var(--line);
+ border-radius:12px;padding:10px 14px;margin:8px 0;direction:ltr;text-align:left;overflow-x:auto;white-space:nowrap}
+.note{color:var(--mut);font-size:.92rem}
+.ok{color:var(--em);font-weight:800}.bad{color:var(--rd);font-weight:800}.amber{color:var(--am);font-weight:800}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:.8rem;margin:2px;background:rgba(56,225,255,.07)}
+.tree{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.86rem;background:rgba(3,8,18,.8);border:1px solid var(--line);
+ border-radius:14px;padding:12px;overflow-x:auto;white-space:pre;direction:ltr;text-align:left}
+footer{margin-top:34px;text-align:center;color:var(--mut)}
+footer .card{padding:20px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.thumbs figure{margin:0;text-align:center;font-size:.72rem;color:var(--mut);max-width:84px}
+.thumbs img{width:80px;height:60px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+/* Sabouna */
+#fab{position:fixed;bottom:18px;inset-inline-end:18px;z-index:60;border:0;background:transparent;cursor:pointer;
+ display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit}
+#fab .ball{position:relative;width:64px;height:64px;border-radius:50%;
+ background:radial-gradient(circle at 32% 28%,#ffb3ba,#ff4d5e 42%,#c40f27 78%,#8f0a1d);
+ box-shadow:0 12px 30px rgba(255,77,94,.45),inset 0 -8px 18px rgba(0,0,0,.35);animation:sabFloat 3.2s ease-in-out infinite}
+@keyframes sabFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+#fab .eye{position:absolute;top:24px;width:13px;height:16px;border-radius:50%;background:#fff;overflow:hidden}
+#fab .eye.l{left:15px}#fab .eye.r{right:15px}
+#fab .eye i{position:absolute;left:3px;top:4px;width:7px;height:8px;border-radius:50%;background:#16060a;display:block}
+#fab .tagfab{background:rgba(5,11,24,.85);color:#ffd7dc;border:1px solid rgba(255,77,94,.5);border-radius:999px;
+ padding:2px 10px;font-size:.74rem;font-weight:900}
+#panel{position:fixed;bottom:104px;inset-inline-end:16px;z-index:61;width:min(380px,calc(100vw - 32px));max-height:min(560px,72vh);
+ display:none;flex-direction:column;background:rgba(8,16,34,.97);border:1px solid rgba(255,77,94,.45);border-radius:20px;
+ box-shadow:0 24px 60px rgba(0,0,0,.6);overflow:hidden}
+#panel.open{display:flex}
+#panel header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;
+ background:linear-gradient(90deg,rgba(255,77,94,.25),rgba(138,125,255,.2));font-weight:950}
+#panel header button{background:transparent;border:0;color:var(--txt);font-size:1.05rem;cursor:pointer;padding:10px 12px}
+#msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:180px}
+.msg{max-width:88%;padding:9px 12px;border-radius:14px;font-size:.92rem;white-space:pre-wrap;word-break:break-word}
+.msg.me{align-self:flex-end;background:linear-gradient(90deg,#0e5f4c,#0b4a63);border:1px solid rgba(52,255,178,.4)}
+.msg.bot{align-self:flex-start;background:rgba(56,225,255,.1);border:1px solid var(--line)}
+.quick{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px}
+.quick button{cursor:pointer;font:inherit;font-size:.8rem;min-height:36px;color:var(--txt);background:rgba(255,77,94,.12);
+ border:1px solid rgba(255,77,94,.4);border-radius:999px;padding:5px 10px}
+#ask{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+#ask input{margin:0;flex:1}
+#fab{overflow:visible}
+@media(prefers-reduced-motion:reduce){#fab .ball{animation:none}html{scroll-behavior:auto}}
+
+/* ===== MORTADA ANIMATION SYSTEM v2 (MZ-ANIM-V2-ALL) — حركة محسوسة فوراً على الهاتف بدون لمس ===== */
+@property --mz-ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes mz-spin{to{--mz-ang:360deg}}
+@keyframes mz-flow{to{background-position:200% 50%}}
+@keyframes mz-glowpulse{0%,100%{box-shadow:0 0 0 1px rgba(56,225,255,.25),0 8px 32px rgba(0,0,0,.35),0 0 22px rgba(52,255,178,.10)}50%{box-shadow:0 0 0 1px rgba(138,125,255,.45),0 8px 32px rgba(0,0,0,.35),0 0 34px rgba(56,225,255,.28)}}
+@keyframes mz-float{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+@keyframes mz-pulse-ic{0%,100%{transform:scale(1);filter:drop-shadow(0 0 2px rgba(56,225,255,.4))}50%{transform:scale(1.14);filter:drop-shadow(0 0 9px rgba(52,255,178,.85))}}
+@keyframes mz-shine{0%{transform:translateX(-160%) skewX(-18deg)}55%,100%{transform:translateX(260%) skewX(-18deg)}}
+@keyframes mz-kenburns{0%{transform:scale(1) translate(0,0)}100%{transform:scale(1.12) translate(-1.5%,1.5%)}}
+@keyframes mz-barflow{to{background-position:200% 0}}
+.mz-scene{position:relative;height:300px;max-width:1180px;margin:16px auto 8px;border-radius:26px;overflow:hidden;
+ background:radial-gradient(120% 160% at 50% 0%,rgba(20,60,110,.55),rgba(4,10,26,.92) 65%);
+ border:1px solid rgba(56,225,255,.35);box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 44px rgba(56,225,255,.18),inset 0 0 60px rgba(138,125,255,.12)}
+.mz-scene::before{content:"";position:absolute;inset:-2px;border-radius:28px;padding:2px;pointer-events:none;
+ background:conic-gradient(from var(--mz-ang),#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+ animation:mz-spin 6s linear infinite}
+.mz-scene canvas{position:absolute;inset:0;width:100%;height:100%}
+.mz-scene .mz-cap{position:absolute;bottom:12px;inset-inline:0;text-align:center;font-weight:900;letter-spacing:.16em;
+ font-size:.8rem;color:#c9f6ff;text-shadow:0 0 14px rgba(56,225,255,.9);pointer-events:none}
+@media(max-width:640px){.mz-scene{height:270px;margin-inline:10px}}
+h1{background:linear-gradient(90deg,#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);background-size:200% 100%;
+ -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+ animation:mz-flow 7s linear infinite;filter:drop-shadow(0 0 16px rgba(56,225,255,.35))}
+.card,.kpi,.tile,.panel,.stat,.glass{position:relative;overflow:hidden;animation:mz-glowpulse 4.5s ease-in-out infinite}
+.card:nth-child(3n),.kpi:nth-child(3n){animation-delay:1.2s}.card:nth-child(3n+1),.kpi:nth-child(3n+1){animation-delay:2.4s}
+.card::before,.kpi::before,.panel::before{content:"";position:absolute;top:0;inset-inline:0;height:3px;pointer-events:none;
+ background:linear-gradient(90deg,#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);background-size:200% 100%;animation:mz-barflow 5s linear infinite}
+.ic,svg.ic,.icon{animation:mz-float 3.6s ease-in-out infinite;transform-origin:center}
+.card .ic,.kpi .ic{animation:mz-pulse-ic 3s ease-in-out infinite}
+h2{position:relative}
+h2::after{content:"";display:block;height:3px;width:min(220px,60%);margin-top:8px;border-radius:3px;
+ background:linear-gradient(90deg,#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);background-size:200% 100%;animation:mz-barflow 4s linear infinite}
+button,.btn,.act{position:relative;overflow:hidden}
+button::after,.btn::after,.act::after{content:"";position:absolute;top:0;bottom:0;width:45%;left:0;pointer-events:none;
+ background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:mz-shine 3.8s ease-in-out infinite}
+img{animation:mz-kenburns 14s ease-in-out infinite alternate}
+.mz-particles{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.55;filter:saturate(1.7) brightness(1.6)}
+@media(prefers-reduced-motion:reduce){.mz-scene::before,h1,.card,.kpi,.tile,.panel,.stat,.glass,.ic,svg.ic,.icon,
+ h2::after,button::after,.btn::after,.act::after,img,.card::before,.kpi::before,.panel::before{animation:none!important}
+ .mz-particles{display:none}}
+
+</style>
+</head>
+<body>
+<header class="top"><div class="topin">
+ <div class="brand">MURTAZA ENGINEERING &amp; TECHNOLOGY LABS<small>LAB 04 · AI NEURAL NETWORK · DEVELOPER: MURTAZA</small></div>
+ <nav>
+  <a href="#dash" data-i="navDash"></a><a href="#lab" data-i="navLab"></a>
+  <a href="https://murtaza-omr.github.io/murtaza-engineering-labs/" target="_blank" rel="noopener" data-i="navPlatform"></a>
+  <a href="https://murtaza-omr.github.io/" target="_blank" rel="noopener" data-i="navMortada"></a>
+ </nav>
+ <button id="langBtn" type="button">English</button>
+</div></header>
+
+<div class="wrap">
+<div class="hero">
+ <div class="kick">LAB 04 · ARTIFICIAL INTELLIGENCE</div>
+ <h1 data-i="title"></h1>
+ <p data-i="subtitle"></p>
+ <p class="credit"><span data-i="credit"></span> · Developer: MURTAZA</p>
+ <div class="banner" id="synthBanner"></div>
+</div>
+
+<section id="dash" class="card">
+ <h2 data-i="dashTitle"></h2>
+ <p class="lead" data-i="dashLead"></p>
+ <div class="kpis">
+  <div class="kpi"><div class="v" id="kEpoch">0</div><div class="l" data-i="kEpoch"></div></div>
+  <div class="kpi"><div class="v" id="kLoss">—</div><div class="l" data-i="kLoss"></div></div>
+  <div class="kpi"><div class="v" id="kAcc">—</div><div class="l" data-i="kAcc"></div></div>
+  <div class="kpi"><div class="v" id="kTest">—</div><div class="l" data-i="kTest"></div></div>
+  <div class="kpi"><div class="v" id="kParams">0</div><div class="l" data-i="kParams"></div></div>
+  <div class="kpi"><div class="v" id="kData">0</div><div class="l" data-i="kData"></div></div>
+  <div class="kpi"><div class="v" id="kGrad">—</div><div class="l" data-i="kGrad"></div></div>
+  <div class="kpi"><div class="v" id="kTime">0.0s</div><div class="l" data-i="kTime"></div></div>
+ </div>
+ <div class="grid2">
+  <div><h3 data-i="chartLoss"></h3><canvas class="plot" id="lossChart" style="aspect-ratio:640/360" width="640" height="360"></canvas>
+   <p class="note" id="lossLegend"></p></div>
+  <div><h3 data-i="logTitle"></h3><div class="log" id="eventLog" aria-live="polite"></div>
+   <p class="note" data-i="logNote"></p></div>
+ </div>
+</section>
+
+<div class="tabs" id="tabs" role="tablist">
+ <button type="button" data-tab="net" class="on" data-i="tabNet"></button>
+ <button type="button" data-tab="reg" data-i="tabReg"></button>
+ <button type="button" data-tab="tree" data-i="tabTree"></button>
+ <button type="button" data-tab="km" data-i="tabKm"></button>
+ <button type="button" data-tab="img" data-i="tabImg"></button>
+ <button type="button" data-tab="fit" data-i="tabFit"></button>
+ <button type="button" data-tab="act" data-i="tabAct"></button>
+ <button type="button" data-tab="data" data-i="tabData"></button>
+ <button type="button" data-tab="theory" data-i="tabTheory"></button>
+</div>
+<div id="lab"></div>
+
+<section class="tabpage on" id="page-net"><div class="card">
+ <h2 data-i="netTitle"></h2><p class="lead" data-i="netLead"></p>
+ <div class="controls">
+  <label class="f"><span data-i="dsLabel"></span>
+   <select id="dsSel">
+    <option value="moons"></option><option value="xor"></option><option value="circles"></option>
+    <option value="blobs"></option><option value="spiral"></option><option value="csv"></option>
+   </select></label>
+  <label class="f"><span data-i="nLabel"></span> <output id="nOut">240</output>
+   <input type="range" id="nRange" min="40" max="800" step="20" value="240"></label>
+  <label class="f"><span data-i="noiseLabel"></span> <output id="noiseOut">0.12</output>
+   <input type="range" id="noiseRange" min="0" max="0.45" step="0.01" value="0.12"></label>
+  <label class="f"><span data-i="archLabel"></span>
+   <input id="archIn" value="8,6" inputmode="text" aria-label="hidden layers"></label>
+  <label class="f"><span data-i="actLabel"></span>
+   <select id="actSel"><option value="tanh">tanh</option><option value="relu">ReLU</option>
+   <option value="sigmoid">sigmoid</option><option value="leaky">Leaky ReLU</option></select></label>
+  <label class="f"><span data-i="lrLabel"></span> <output id="lrOut">0.30</output>
+   <input type="range" id="lrRange" min="0.01" max="2" step="0.01" value="0.3"></label>
+  <label class="f"><span data-i="momLabel"></span> <output id="momOut">0.90</output>
+   <input type="range" id="momRange" min="0" max="0.99" step="0.01" value="0.9"></label>
+  <label class="f"><span data-i="batchLabel"></span>
+   <select id="batchSel"><option value="1">1 (SGD)</option><option value="8">8</option>
+   <option value="16" selected>16</option><option value="32">32</option><option value="0"></option></select></label>
+  <label class="f"><span data-i="l2Label"></span> <output id="l2Out">0.000</output>
+   <input type="range" id="l2Range" min="0" max="0.05" step="0.001" value="0"></label>
+  <label class="f"><span data-i="dropLabel"></span> <output id="dropOut">0.00</output>
+   <input type="range" id="dropRange" min="0" max="0.7" step="0.05" value="0"></label>
+  <label class="f"><span data-i="seedLabel"></span>
+   <input id="seedIn" type="number" value="42" min="0" max="999999"></label>
+ </div>
+ <div class="btnrow">
+  <button class="btn" id="trainBtn" type="button" data-i="trainBtn"></button>
+  <button class="btn alt" id="stepBtn" type="button" data-i="stepBtn"></button>
+  <button class="btn alt" id="resetBtn" type="button" data-i="resetBtn"></button>
+  <button class="btn alt" id="newDataBtn" type="button" data-i="newDataBtn"></button>
+ </div>
+ <p class="note" id="netStatus"></p>
+ <div class="grid2">
+  <div><h3 data-i="boundaryTitle"></h3><canvas class="plot tall" id="boundCanvas" style="aspect-ratio:560/520" width="560" height="520"></canvas>
+   <p class="note" data-i="boundaryNote"></p></div>
+  <div><h3 data-i="vizTitle"></h3><canvas class="plot tall" id="netCanvas" style="aspect-ratio:560/520" width="560" height="520"></canvas>
+   <div class="controls">
+    <label class="f"><span data-i="probeX"></span> <output id="pxOut">0.00</output>
+     <input type="range" id="pxRange" min="-1.6" max="1.6" step="0.02" value="0.4"></label>
+    <label class="f"><span data-i="probeY"></span> <output id="pyOut">0.00</output>
+     <input type="range" id="pyRange" min="-1.6" max="1.6" step="0.02" value="-0.3"></label>
+   </div>
+   <p class="note" id="probeOut"></p></div>
+ </div>
+ <div class="grid2">
+  <div><h3 data-i="confTitle"></h3><div class="scrollx" id="confBox"></div></div>
+  <div><h3 data-i="weightsTitle"></h3><div class="scrollx" id="weightsBox"></div></div>
+ </div>
+</div></section>
+
+<section class="tabpage" id="page-reg"><div class="card">
+ <h2 data-i="regTitle"></h2><p class="lead" data-i="regLead"></p>
+ <div class="controls">
+  <label class="f"><span data-i="regFn"></span>
+   <select id="regFnSel"><option value="sin"></option><option value="quad"></option>
+   <option value="lin"></option><option value="exp"></option></select></label>
+  <label class="f"><span data-i="regDeg"></span> <output id="regDegOut">3</output>
+   <input type="range" id="regDeg" min="1" max="9" step="1" value="3"></label>
+  <label class="f"><span data-i="regNoise"></span> <output id="regNoiseOut">0.25</output>
+   <input type="range" id="regNoise" min="0" max="1" step="0.05" value="0.25"></label>
+  <label class="f"><span data-i="regN"></span> <output id="regNOut">60</output>
+   <input type="range" id="regN" min="12" max="300" step="4" value="60"></label>
+  <label class="f"><span data-i="regLam"></span> <output id="regLamOut">0.001</output>
+   <input type="range" id="regLam" min="0" max="0.5" step="0.001" value="0.001"></label>
+ </div>
+ <div class="btnrow"><button class="btn" id="regBtn" type="button" data-i="regBtn"></button>
+ <button class="btn alt" id="regCsvBtn" type="button" data-i="regCsvBtn"></button></div>
+ <canvas class="plot tall" id="regCanvas" style="aspect-ratio:760/460" width="760" height="460"></canvas>
+ <div class="kpis">
+  <div class="kpi"><div class="v" id="regR2">—</div><div class="l">R² (test)</div></div>
+  <div class="kpi"><div class="v" id="regRmse">—</div><div class="l">RMSE (test)</div></div>
+  <div class="kpi"><div class="v" id="regMae">—</div><div class="l">MAE (test)</div></div>
+  <div class="kpi"><div class="v" id="regTrainR2">—</div><div class="l">R² (train)</div></div>
+ </div>
+ <p class="note" id="regCoef"></p>
+</div></section>
+
+<section class="tabpage" id="page-tree"><div class="card">
+ <h2 data-i="treeTitle"></h2><p class="lead" data-i="treeLead"></p>
+ <div class="controls">
+  <label class="f"><span data-i="treeDepth"></span> <output id="treeDepthOut">4</output>
+   <input type="range" id="treeDepth" min="1" max="10" step="1" value="4"></label>
+  <label class="f"><span data-i="treeMin"></span> <output id="treeMinOut">4</output>
+   <input type="range" id="treeMin" min="1" max="30" step="1" value="4"></label>
+  <label class="f"><span data-i="treeCrit"></span>
+   <select id="treeCrit"><option value="gini">Gini</option><option value="entropy"></option></select></label>
+ </div>
+ <div class="btnrow"><button class="btn" id="treeBtn" type="button" data-i="treeBtn"></button></div>
+ <div class="kpis">
+  <div class="kpi"><div class="v" id="treeAcc">—</div><div class="l" data-i="treeAccL"></div></div>
+  <div class="kpi"><div class="v" id="treeTestAcc">—</div><div class="l" data-i="treeTestL"></div></div>
+  <div class="kpi"><div class="v" id="treeNodes">—</div><div class="l" data-i="treeNodesL"></div></div>
+  <div class="kpi"><div class="v" id="treeLeaves">—</div><div class="l" data-i="treeLeavesL"></div></div>
+ </div>
+ <div class="grid2">
+  <div><h3 data-i="treeStruct"></h3><div class="tree" id="treeBox">—</div></div>
+  <div><h3 data-i="boundaryTitle"></h3><canvas class="plot tall" id="treeCanvas" style="aspect-ratio:560/520" width="560" height="520"></canvas></div>
+ </div>
+</div></section>
+
+<section class="tabpage" id="page-km"><div class="card">
+ <h2 data-i="kmTitle"></h2><p class="lead" data-i="kmLead"></p>
+ <div class="controls">
+  <label class="f">K <output id="kmKOut">4</output>
+   <input type="range" id="kmK" min="2" max="10" step="1" value="4"></label>
+  <label class="f"><span data-i="kmInit"></span>
+   <select id="kmInit"><option value="plusplus">k-means++</option><option value="random"></option></select></label>
+  <label class="f"><span data-i="kmSrc"></span>
+   <select id="kmSrc"><option value="blobs"></option><option value="current"></option></select></label>
+ </div>
+ <div class="btnrow">
+  <button class="btn" id="kmStepBtn" type="button" data-i="kmStepBtn"></button>
+  <button class="btn alt" id="kmRunBtn" type="button" data-i="kmRunBtn"></button>
+  <button class="btn alt" id="kmResetBtn" type="button" data-i="resetBtn"></button>
+ </div>
+ <div class="kpis">
+  <div class="kpi"><div class="v" id="kmIter">0</div><div class="l" data-i="kmIterL"></div></div>
+  <div class="kpi"><div class="v" id="kmInertia">—</div><div class="l">Inertia (WCSS)</div></div>
+  <div class="kpi"><div class="v" id="kmMoved">—</div><div class="l" data-i="kmMovedL"></div></div>
+  <div class="kpi"><div class="v" id="kmSil">—</div><div class="l" data-i="kmSilL"></div></div>
+ </div>
+ <div class="grid2">
+  <div><canvas class="plot tall" id="kmCanvas" style="aspect-ratio:560/520" width="560" height="520"></canvas></div>
+  <div><h3 data-i="kmInertiaChart"></h3><canvas class="plot" id="kmChart" style="aspect-ratio:560/360" width="560" height="360"></canvas>
+   <div class="scrollx" id="kmTable"></div></div>
+ </div>
+</div></section>
+
+<section class="tabpage" id="page-img"><div class="card">
+ <h2 data-i="imgTitle"></h2><p class="lead" data-i="imgLead"></p>
+ <div class="banner" id="imgBanner"></div>
+ <div class="controls">
+  <label class="f"><span data-i="imgClassA"></span><input id="imgNameA" value="A"></label>
+  <label class="f"><span data-i="imgFilesA"></span><input id="imgFilesA" type="file" accept="image/*" multiple></label>
+  <label class="f"><span data-i="imgClassB"></span><input id="imgNameB" value="B"></label>
+  <label class="f"><span data-i="imgFilesB"></span><input id="imgFilesB" type="file" accept="image/*" multiple></label>
+  <label class="f"><span data-i="imgTestFile"></span><input id="imgTest" type="file" accept="image/*"></label>
+ </div>
+ <div class="btnrow">
+  <button class="btn alt" id="imgSynthBtn" type="button" data-i="imgSynthBtn"></button>
+  <button class="btn" id="imgTrainBtn" type="button" data-i="imgTrainBtn"></button>
+  <button class="btn alt" id="imgClearBtn" type="button" data-i="imgClearBtn"></button>
+ </div>
+ <div class="thumbs" id="imgThumbs"></div>
+ <p class="note" id="imgStatus"></p>
+ <div class="kpis">
+  <div class="kpi"><div class="v" id="imgCount">0</div><div class="l" data-i="imgCountL"></div></div>
+  <div class="kpi"><div class="v" id="imgAcc">—</div><div class="l" data-i="imgAccL"></div></div>
+  <div class="kpi"><div class="v" id="imgPred">—</div><div class="l" data-i="imgPredL"></div></div>
+ </div>
+ <div class="scrollx" id="imgFeatBox"></div>
+</div></section>
+
+<section class="tabpage" id="page-fit"><div class="card">
+ <h2 data-i="fitTitle"></h2><p class="lead" data-i="fitLead"></p>
+ <div class="controls">
+  <label class="f"><span data-i="fitNoise"></span> <output id="fitNoiseOut">0.30</output>
+   <input type="range" id="fitNoise" min="0" max="0.45" step="0.01" value="0.30"></label>
+  <label class="f"><span data-i="fitN"></span> <output id="fitNOut">120</output>
+   <input type="range" id="fitN" min="40" max="400" step="10" value="120"></label>
+  <label class="f">L2 λ <output id="fitL2Out">0.005</output>
+   <input type="range" id="fitL2" min="0" max="0.1" step="0.001" value="0.005"></label>
+  <label class="f">Dropout <output id="fitDropOut">0.25</output>
+   <input type="range" id="fitDrop" min="0" max="0.7" step="0.05" value="0.25"></label>
+  <label class="f"><span data-i="fitEpochs"></span> <output id="fitEpOut">600</output>
+   <input type="range" id="fitEpochs" min="50" max="800" step="25" value="600"></label>
+ </div>
+ <div class="btnrow"><button class="btn" id="fitBtn" type="button" data-i="fitBtn"></button></div>
+ <p class="note" id="fitHint"></p>
+ <canvas class="plot tall" id="fitCanvas" style="aspect-ratio:760/460" width="760" height="460"></canvas>
+ <div class="scrollx" id="fitTable"></div>
+ <p class="note" data-i="fitNote"></p>
+</div></section>
+
+<section class="tabpage" id="page-act"><div class="card">
+ <h2 data-i="actTitle"></h2><p class="lead" data-i="actLead"></p>
+ <div class="controls">
+  <label class="f"><span data-i="actX"></span> <output id="actXOut">0.50</output>
+   <input type="range" id="actX" min="-4" max="4" step="0.05" value="0.5"></label>
+  <label class="f"><span data-i="actLayers"></span> <output id="actLayersOut">10</output>
+   <input type="range" id="actLayers" min="1" max="40" step="1" value="10"></label>
+ </div>
+ <div class="grid2">
+  <div><h3>f(x)</h3><canvas class="plot" id="actCanvas" style="aspect-ratio:560/380" width="560" height="380"></canvas></div>
+  <div><h3>f′(x)</h3><canvas class="plot" id="actDCanvas" style="aspect-ratio:560/380" width="560" height="380"></canvas></div>
+ </div>
+ <div class="scrollx" id="actTable"></div>
+ <p class="note" id="actVanish"></p>
+</div></section>
+
+<section class="tabpage" id="page-data"><div class="card">
+ <h2 data-i="dataTitle"></h2><p class="lead" data-i="dataLead"></p>
+ <div class="controls">
+  <label class="f"><span data-i="csvFile"></span><input id="csvFile" type="file" accept=".csv,text/csv,text/plain"></label>
+  <label class="f"><span data-i="csvLabelCol"></span><select id="csvLabelCol"></select></label>
+ </div>
+ <label class="f"><span data-i="csvPaste"></span>
+  <textarea id="csvText" rows="6" dir="ltr" placeholder="x1,x2,label&#10;0.1,0.9,0&#10;0.8,0.2,1"></textarea></label>
+ <div class="btnrow">
+  <button class="btn" id="csvLoadBtn" type="button" data-i="csvLoadBtn"></button>
+  <button class="btn alt" id="csvSampleBtn" type="button" data-i="csvSampleBtn"></button>
+ </div>
+ <p class="note" id="csvStatus"></p>
+ <div class="scrollx" id="csvPreview"></div>
+ <h3 data-i="exportTitle"></h3>
+ <div class="btnrow">
+  <button class="btn alt" id="expWeights" type="button" data-i="expWeights"></button>
+  <button class="btn alt" id="expHistory" type="button" data-i="expHistory"></button>
+  <button class="btn alt" id="expPreds" type="button" data-i="expPreds"></button>
+  <button class="btn alt" id="expData" type="button" data-i="expData"></button>
+  <button class="btn alt" id="expReport" type="button" data-i="expReport"></button>
+ </div>
+ <p class="note" data-i="exportNote"></p>
+</div></section>
+
+<section class="tabpage" id="page-theory"><div class="card">
+ <h2 data-i="theoryTitle"></h2><p class="lead" data-i="theoryLead"></p>
+ <div id="theoryBox"></div>
+ <h3 data-i="refsTitle"></h3>
+ <ul class="note">
+  <li>Rumelhart, Hinton &amp; Williams (1986), “Learning representations by back-propagating errors”, <i>Nature</i> 323, 533–536.</li>
+  <li>Goodfellow, Bengio &amp; Courville (2016), <i>Deep Learning</i>, MIT Press — ch. 6 (MLP), 7 (regularisation), 8 (optimisation).</li>
+  <li>Bishop (2006), <i>Pattern Recognition and Machine Learning</i>, Springer — ch. 3 (linear regression), 5 (neural networks), 9 (K-means), 14 (trees).</li>
+  <li>Breiman, Friedman, Olshen &amp; Stone (1984), <i>Classification and Regression Trees</i>, Wadsworth.</li>
+  <li>MacQueen (1967), “Some methods for classification and analysis of multivariate observations”, <i>Proc. 5th Berkeley Symp.</i></li>
+  <li>Arthur &amp; Vassilvitskii (2007), “k-means++: The advantages of careful seeding”, <i>SODA</i>.</li>
+  <li>Srivastava et al. (2014), “Dropout: A simple way to prevent neural networks from overfitting”, <i>JMLR</i> 15.</li>
+  <li>Nair &amp; Hinton (2010), “Rectified linear units improve restricted Boltzmann machines”, <i>ICML</i>.</li>
+ </ul>
+ <h3 data-i="limitsTitle"></h3>
+ <div id="limitsBox" class="note"></div>
+</div></section>
+
+<footer><div class="card">
+ <p class="credit"><span data-i="credit"></span> · Developer: MURTAZA</p>
+ <p data-i="footLab"></p>
+ <p><a href="https://murtaza-omr.github.io/murtaza-engineering-labs/" target="_blank" rel="noopener">MURTAZA ENGINEERING &amp; TECHNOLOGY LABS</a> ·
+    <a href="https://murtaza-omr.github.io/" target="_blank" rel="noopener" data-i="navMortada"></a> ·
+    <a href="https://github.com/Murtaza-omr/lab-ai-neural-network" target="_blank" rel="noopener">GitHub</a></p>
+ <p><span data-i="contact"></span>:
+  <a href="https://instagram.com/hd34" target="_blank" rel="noopener">Instagram @hd34</a> ·
+  <a href="tel:+17633422732" dir="ltr">+17633422732</a> ·
+  <a href="tel:+447576061496" dir="ltr">+447576061496</a></p>
+</div></footer>
+</div>
+
+<button id="fab" type="button" aria-label="Sabouna AI">
+ <span class="ball"><span class="eye l"><i></i></span><span class="eye r"><i></i></span></span>
+ <span class="tagfab" data-i="assistant"></span>
+</button>
+<div id="panel" role="dialog" aria-label="Sabouna AI">
+ <header><span>🔴 <span data-i="assistant"></span></span><button id="panelClose" type="button" aria-label="Close">✕</button></header>
+ <div id="msgs"></div>
+ <div class="quick" id="quick"></div>
+ <form id="ask"><input id="qin" autocomplete="off"><button class="btn" type="submit" data-i="send"></button></form>
+</div>
+
+<script>
+/* ===== LAB 04 CORE — pure math, no DOM (unit-testable in Node) ===== */
+(function(root){
+"use strict";
+function mulberry32(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function gauss(rng){var u=0,v=0;while(!u)u=rng();while(!v)v=rng();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+var ACT={
+ sigmoid:{f:function(x){return 1/(1+Math.exp(-x));},d:function(x){var s=1/(1+Math.exp(-x));return s*(1-s);}},
+ tanh:{f:function(x){return Math.tanh(x);},d:function(x){var t=Math.tanh(x);return 1-t*t;}},
+ relu:{f:function(x){return x>0?x:0;},d:function(x){return x>0?1:0;}},
+ leaky:{f:function(x){return x>0?x:0.01*x;},d:function(x){return x>0?1:0.01;}},
+ identity:{f:function(x){return x;},d:function(){return 1;}}
+};
+function softmax(z){var m=Math.max.apply(null,z),e=z.map(function(v){return Math.exp(v-m);}),s=e.reduce(function(a,b){return a+b;},0);
+ return e.map(function(v){return v/s;});}
+/* MLP classifier: sizes=[in,h1,...,classes], hidden activation, softmax output, CE loss.
+   W[l][i][j]: weight from unit i of layer l to unit j of layer l+1. */
+function MLP(sizes,actName,rng){
+ this.sizes=sizes.slice();this.act=ACT[actName]||ACT.tanh;this.actName=actName||"tanh";
+ this.W=[];this.b=[];this.vW=[];this.vb=[];
+ for(var l=0;l<sizes.length-1;l++){
+  var fanIn=sizes[l],scale=(actName==="relu"||actName==="leaky")?Math.sqrt(2/fanIn):Math.sqrt(1/fanIn);
+  var W=[],vW=[];
+  for(var i=0;i<sizes[l];i++){var row=[],vr=[];for(var j=0;j<sizes[l+1];j++){row.push(gauss(rng)*scale);vr.push(0);}W.push(row);vW.push(vr);}
+  this.W.push(W);this.vW.push(vW);
+  this.b.push(new Array(sizes[l+1]).fill(0));this.vb.push(new Array(sizes[l+1]).fill(0));
+ }
+}
+MLP.prototype.paramCount=function(){var n=0;for(var l=0;l<this.W.length;l++)n+=this.W[l].length*this.W[l][0].length+this.b[l].length;return n;};
+MLP.prototype.forward=function(x,training,dropout,rng){
+ var acts=[x.slice()],zs=[],masks=[null],a=x;
+ for(var l=0;l<this.W.length;l++){
+  var z=new Array(this.sizes[l+1]).fill(0);
+  for(var j=0;j<z.length;j++){var s=this.b[l][j];for(var i=0;i<a.length;i++)s+=a[i]*this.W[l][i][j];z[j]=s;}
+  zs.push(z);
+  if(l===this.W.length-1){a=softmax(z);masks.push(null);}
+  else{
+   a=z.map(this.act.f);
+   if(training&&dropout>0){var keep=1-dropout,mask=[];
+    for(var k=0;k<a.length;k++){var m=rng()<keep?1/keep:0;mask.push(m);a[k]*=m;}
+    masks.push(mask);
+   }else masks.push(null);
+  }
+  acts.push(a);
+ }
+ return{acts:acts,zs:zs,masks:masks,probs:a};
+};
+MLP.prototype.predict=function(x){return this.forward(x,false,0,null).probs;};
+/* Gradients of CE loss (+L2 on weights) averaged over batch. Returns {gW,gb,loss,acc,gradNorm}. */
+MLP.prototype.batchGrad=function(batch,opts){
+ opts=opts||{};var l2=opts.l2||0,dropout=opts.dropout||0,rng=opts.rng||Math.random;
+ var L=this.W.length,gW=[],gb=[],l,i,j;
+ for(l=0;l<L;l++){gW.push(this.W[l].map(function(r){return r.map(function(){return 0;});}));gb.push(this.b[l].map(function(){return 0;}));}
+ var loss=0,correct=0;
+ for(var n=0;n<batch.length;n++){
+  var x=batch[n].x,y=batch[n].y,f=this.forward(x,true,dropout,rng),p=f.probs;
+  loss+=-Math.log(Math.max(p[y],1e-12));
+  var pred=0;for(j=1;j<p.length;j++)if(p[j]>p[pred])pred=j;
+  if(pred===y)correct++;
+  var delta=p.slice();delta[y]-=1; /* dL/dz at output (softmax+CE) */
+  for(l=L-1;l>=0;l--){
+   var aPrev=f.acts[l];
+   for(i=0;i<aPrev.length;i++)for(j=0;j<delta.length;j++)gW[l][i][j]+=aPrev[i]*delta[j];
+   for(j=0;j<delta.length;j++)gb[l][j]+=delta[j];
+   if(l>0){
+    var prev=new Array(this.sizes[l]).fill(0),mask=f.masks[l];
+    for(i=0;i<prev.length;i++){var s=0;for(j=0;j<delta.length;j++)s+=this.W[l][i][j]*delta[j];
+     prev[i]=s*this.act.d(f.zs[l-1][i])*(mask?mask[i]:1);}
+    delta=prev;
+   }
+  }
+ }
+ var m=batch.length,norm=0;
+ for(l=0;l<L;l++){
+  for(i=0;i<gW[l].length;i++)for(j=0;j<gW[l][i].length;j++){
+   gW[l][i][j]=gW[l][i][j]/m+l2*this.W[l][i][j];norm+=gW[l][i][j]*gW[l][i][j];}
+  for(j=0;j<gb[l].length;j++){gb[l][j]/=m;norm+=gb[l][j]*gb[l][j];}
+ }
+ var reg=0;if(l2>0)for(l=0;l<L;l++)for(i=0;i<this.W[l].length;i++)for(j=0;j<this.W[l][i].length;j++)reg+=this.W[l][i][j]*this.W[l][i][j];
+ return{gW:gW,gb:gb,loss:loss/m+0.5*l2*reg,acc:correct/m,gradNorm:Math.sqrt(norm)};
+};
+MLP.prototype.applyGrad=function(g,lr,momentum){
+ for(var l=0;l<this.W.length;l++){
+  for(var i=0;i<this.W[l].length;i++)for(var j=0;j<this.W[l][i].length;j++){
+   this.vW[l][i][j]=momentum*this.vW[l][i][j]-lr*g.gW[l][i][j];this.W[l][i][j]+=this.vW[l][i][j];}
+  for(var k=0;k<this.b[l].length;k++){this.vb[l][k]=momentum*this.vb[l][k]-lr*g.gb[l][k];this.b[l][k]+=this.vb[l][k];}
+ }
+};
+MLP.prototype.evaluate=function(data){
+ if(!data.length)return{loss:NaN,acc:NaN};
+ var loss=0,correct=0;
+ for(var n=0;n<data.length;n++){var p=this.predict(data[n].x);
+  loss+=-Math.log(Math.max(p[data[n].y],1e-12));
+  var pred=0;for(var j=1;j<p.length;j++)if(p[j]>p[pred])pred=j;
+  if(pred===data[n].y)correct++;}
+ return{loss:loss/data.length,acc:correct/data.length};
+};
+/* ---- synthetic 2-D datasets (ALWAYS labelled synthetic in the UI) ---- */
+function synthData(kind,n,noise,rng){
+ var pts=[],i,t,r,th;
+ for(i=0;i<n;i++){
+  var y=i%2,x;
+  if(kind==="xor"){x=[rng()*2-1,rng()*2-1];y=(x[0]>0)!==(x[1]>0)?1:0;
+   x[0]+=gauss(rng)*noise*0.4;x[1]+=gauss(rng)*noise*0.4;}
+  else if(kind==="circles"){r=y?0.95:0.38;th=rng()*2*Math.PI;
+   x=[r*Math.cos(th)+gauss(rng)*noise,r*Math.sin(th)+gauss(rng)*noise];}
+  else if(kind==="blobs"){var c=y?[0.65,0.55]:[-0.65,-0.55];
+   x=[c[0]+gauss(rng)*(0.28+noise),c[1]+gauss(rng)*(0.28+noise)];}
+  else if(kind==="spiral"){t=rng()*2.6;r=0.18+0.3*t;th=t*2.2+(y?Math.PI:0);
+   x=[r*Math.cos(th)+gauss(rng)*noise*0.7,r*Math.sin(th)+gauss(rng)*noise*0.7];}
+  else{ /* moons (classic two-crescent geometry, centred) */ th=rng()*Math.PI;
+   if(y===0)x=[Math.cos(th),Math.sin(th)];
+   else x=[1-Math.cos(th),0.5-Math.sin(th)];
+   x[0]=(x[0]-0.5)*1.15+gauss(rng)*noise;x[1]=(x[1]-0.25)*1.15+gauss(rng)*noise;}
+  pts.push({x:x,y:y});
+ }
+ shuffle(pts,rng);return pts;
+}
+function shuffle(a,rng){for(var i=a.length-1;i>0;i--){var j=Math.floor(rng()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function splitData(data,ratio,rng){var c=shuffle(data.slice(),rng),k=Math.max(1,Math.floor(c.length*ratio));
+ return{train:c.slice(0,k),test:c.slice(k)};}
+function normStats(data){var d=data[0].x.length,mean=new Array(d).fill(0),std=new Array(d).fill(0),i,j;
+ for(i=0;i<data.length;i++)for(j=0;j<d;j++)mean[j]+=data[i].x[j]/data.length;
+ for(i=0;i<data.length;i++)for(j=0;j<d;j++)std[j]+=(data[i].x[j]-mean[j])*(data[i].x[j]-mean[j])/data.length;
+ for(j=0;j<d;j++){std[j]=Math.sqrt(std[j]);if(std[j]<1e-9)std[j]=1;}
+ return{mean:mean,std:std};}
+function applyNorm(data,st){return data.map(function(p){return{x:p.x.map(function(v,j){return(v-st.mean[j])/st.std[j];}),y:p.y};});}
+/* ---- ridge polynomial regression via normal equations + Gaussian elimination ---- */
+function solveLinear(A,b){var n=b.length,M=A.map(function(r,i){return r.concat([b[i]]);}),i,j,k;
+ for(i=0;i<n;i++){var piv=i;for(k=i+1;k<n;k++)if(Math.abs(M[k][i])>Math.abs(M[piv][i]))piv=k;
+  if(Math.abs(M[piv][i])<1e-12)continue;var tmp=M[i];M[i]=M[piv];M[piv]=tmp;
+  for(k=i+1;k<n;k++){var f=M[k][i]/M[i][i];for(j=i;j<=n;j++)M[k][j]-=f*M[i][j];}}
+ var x=new Array(n).fill(0);
+ for(i=n-1;i>=0;i--){if(Math.abs(M[i][i])<1e-12){x[i]=0;continue;}
+  var s=M[i][n];for(j=i+1;j<n;j++)s-=M[i][j]*x[j];x[i]=s/M[i][i];}
+ return x;}
+function polyFit(xs,ys,deg,lambda){
+ var m=deg+1,A=[],b=new Array(m).fill(0),i,j,k;
+ for(i=0;i<m;i++)A.push(new Array(m).fill(0));
+ for(k=0;k<xs.length;k++){var pw=[1];for(i=1;i<2*deg+1;i++)pw.push(pw[i-1]*xs[k]);
+  for(i=0;i<m;i++){for(j=0;j<m;j++)A[i][j]+=pw[i+j];b[i]+=pw[i]*ys[k];}}
+ for(i=1;i<m;i++)A[i][i]+=lambda*xs.length; /* do not penalise intercept */
+ return solveLinear(A,b);}
+function polyEval(coef,x){var s=0,p=1;for(var i=0;i<coef.length;i++){s+=coef[i]*p;p*=x;}return s;}
+function regMetrics(xs,ys,coef){var n=xs.length,mean=ys.reduce(function(a,b){return a+b;},0)/n,
+ ssRes=0,ssTot=0,mae=0;
+ for(var i=0;i<n;i++){var e=ys[i]-polyEval(coef,xs[i]);ssRes+=e*e;mae+=Math.abs(e);ssTot+=(ys[i]-mean)*(ys[i]-mean);}
+ return{r2:ssTot>0?1-ssRes/ssTot:NaN,rmse:Math.sqrt(ssRes/n),mae:mae/n};}
+/* ---- CART decision tree (Gini / entropy) ---- */
+function impurity(counts,crit){var n=counts.reduce(function(a,b){return a+b;},0);if(!n)return 0;
+ var s=0;for(var i=0;i<counts.length;i++){var p=counts[i]/n;if(p>0)s+=crit==="entropy"?-p*Math.log2(p):p*p;}
+ return crit==="entropy"?s:1-s;}
+function buildTree(data,opts,depth){
+ opts=opts||{};depth=depth||0;
+ var classes=opts.classes,counts=new Array(classes).fill(0);
+ data.forEach(function(p){counts[p.y]++;});
+ var pred=0;for(var i=1;i<classes;i++)if(counts[i]>counts[pred])pred=i;
+ var node={counts:counts,pred:pred,n:data.length,depth:depth,leaf:true};
+ if(depth>=(opts.maxDepth||4)||data.length<=(opts.minLeaf||4)||counts[pred]===data.length)return node;
+ var d=data[0].x.length,best=null;
+ for(var f=0;f<d;f++){
+  var vals=data.map(function(p){return p.x[f];}).sort(function(a,b){return a-b;});
+  var cand=[];for(i=0;i<vals.length-1;i++)if(vals[i]<vals[i+1])cand.push((vals[i]+vals[i+1])/2);
+  if(cand.length>40){var step=cand.length/40,sub=[];for(i=0;i<40;i++)sub.push(cand[Math.floor(i*step)]);cand=sub;}
+  cand.forEach(function(th){
+   var lc=new Array(classes).fill(0),rc=new Array(classes).fill(0),ln=0;
+   data.forEach(function(p){if(p.x[f]<=th){lc[p.y]++;ln++;}else rc[p.y]++;});
+   var rn=data.length-ln;if(ln<(opts.minLeaf||1)||rn<(opts.minLeaf||1))return;
+   var score=(ln*impurity(lc,opts.crit)+rn*impurity(rc,opts.crit))/data.length;
+   if(!best||score<best.score)best={score:score,feature:f,threshold:th};
+  });
+ }
+ if(!best||best.score>=impurity(counts,opts.crit)-1e-12)return node;
+ var left=data.filter(function(p){return p.x[best.feature]<=best.threshold;});
+ var right=data.filter(function(p){return p.x[best.feature]>best.threshold;});
+ if(!left.length||!right.length)return node;
+ node.leaf=false;node.feature=best.feature;node.threshold=best.threshold;
+ node.left=buildTree(left,opts,depth+1);node.right=buildTree(right,opts,depth+1);
+ return node;}
+function treePredict(node,x){while(!node.leaf)node=x[node.feature]<=node.threshold?node.left:node.right;return node.pred;}
+function treeStats(node){if(node.leaf)return{nodes:1,leaves:1};
+ var a=treeStats(node.left),b=treeStats(node.right);
+ return{nodes:1+a.nodes+b.nodes,leaves:a.leaves+b.leaves};}
+/* ---- K-means (Lloyd) with k-means++ option ---- */
+function dist2(a,b){var s=0;for(var i=0;i<a.length;i++){var d=a[i]-b[i];s+=d*d;}return s;}
+function kmeansInit(points,k,mode,rng){
+ var cents=[],i,j;
+ if(mode==="random"){var idx=shuffle(points.map(function(_,i2){return i2;}),rng);
+  for(i=0;i<k;i++)cents.push(points[idx[i%idx.length]].slice());return cents;}
+ cents.push(points[Math.floor(rng()*points.length)].slice());
+ while(cents.length<k){
+  var d2=points.map(function(p){return Math.min.apply(null,cents.map(function(c){return dist2(p,c);}));});
+  var total=d2.reduce(function(a,b){return a+b;},0),r=rng()*total,acc=0,pick=points.length-1;
+  for(i=0;i<points.length;i++){acc+=d2[i];if(acc>=r){pick=i;break;}}
+  cents.push(points[pick].slice());
+ }
+ return cents;}
+function kmeansStep(points,cents){
+ var k=cents.length,d=points[0].length,assign=new Array(points.length),sums=[],counts=new Array(k).fill(0),inertia=0,i,j;
+ for(i=0;i<k;i++)sums.push(new Array(d).fill(0));
+ for(i=0;i<points.length;i++){var best=0,bd=Infinity;
+  for(j=0;j<k;j++){var dd=dist2(points[i],cents[j]);if(dd<bd){bd=dd;best=j;}}
+  assign[i]=best;counts[best]++;inertia+=bd;
+  for(j=0;j<d;j++)sums[best][j]+=points[i][j];}
+ var moved=0,newCents=cents.map(function(c,ci){
+  if(!counts[ci])return c.slice();
+  var nc=sums[ci].map(function(v){return v/counts[ci];});
+  moved+=Math.sqrt(dist2(nc,c));return nc;});
+ return{centroids:newCents,assign:assign,counts:counts,inertia:inertia,moved:moved};}
+function silhouette(points,assign,k){
+ var n=points.length;if(n>400)return NaN; /* O(n^2) guard, UI states this */
+ var total=0,used=0;
+ for(var i=0;i<n;i++){var a=0,na=0,b=Infinity,bs=new Array(k).fill(0),bc=new Array(k).fill(0);
+  for(var j=0;j<n;j++){if(i===j)continue;var d=Math.sqrt(dist2(points[i],points[j]));
+   if(assign[j]===assign[i]){a+=d;na++;}else{bs[assign[j]]+=d;bc[assign[j]]++;}}
+  if(!na){used++;continue;}a/=na; /* singleton cluster: s=0 (sklearn convention) */
+  for(var c=0;c<k;c++)if(bc[c])b=Math.min(b,bs[c]/bc[c]);
+  if(isFinite(b)&&Math.max(a,b)>0){total+=(b-a)/Math.max(a,b);used++;}}
+ return used?total/used:NaN;}
+/* ---- CSV parsing (quoted fields, CRLF) ---- */
+function parseCSV(text){
+ var rows=[],row=[],cur="",q=false,i,c,fieldStart=true;
+ text=text.replace(/^\uFEFF/,"");
+ for(i=0;i<text.length;i++){c=text[i];
+  if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;}
+  else if(c==='"'&&fieldStart)q=true;
+  else if(c===","){row.push(cur);cur="";fieldStart=true;continue;}
+  else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cur);cur="";fieldStart=true;
+   if(row.length>1||row[0].trim()!=="")rows.push(row);row=[];continue;}
+  else cur+=c;
+  if(c!==" "&&c!=="\t")fieldStart=false;}
+ if(q)throw new Error("CSV: unterminated quoted field");
+ row.push(cur);if(row.length>1||row[0].trim()!=="")rows.push(row);
+ return rows;}
+function confusion(data,predictFn,classes){
+ var M=[];for(var i=0;i<classes;i++)M.push(new Array(classes).fill(0));
+ data.forEach(function(p){M[p.y][predictFn(p.x)]++;});return M;}
+var CORE={mulberry32:mulberry32,gauss:gauss,ACT:ACT,softmax:softmax,MLP:MLP,synthData:synthData,
+ shuffle:shuffle,splitData:splitData,normStats:normStats,applyNorm:applyNorm,solveLinear:solveLinear,
+ polyFit:polyFit,polyEval:polyEval,regMetrics:regMetrics,impurity:impurity,buildTree:buildTree,
+ treePredict:treePredict,treeStats:treeStats,dist2:dist2,kmeansInit:kmeansInit,kmeansStep:kmeansStep,
+ silhouette:silhouette,parseCSV:parseCSV,confusion:confusion};
+root.LABCORE=CORE;
+if(typeof module!=="undefined"&&module.exports)module.exports=CORE;
+})(typeof window!=="undefined"?window:globalThis);
+</script>
+
+<script>
+/* ===== LAB 04 UI ===== */
+(function(){
+"use strict";
+var C=window.LABCORE,$=function(id){return document.getElementById(id);};
+var lang="ar";
+var T={
+ar:{navDash:"لوحة التحكم",navLab:"المختبر",navPlatform:"المنصة الموحدة",navMortada:"منصة المطور مرتضى",
+title:"LAB 04 — مختبر الشبكات العصبية البصري",
+subtitle:"مختبر جامعي تفاعلي ضمن MURTAZA ENGINEERING & TECHNOLOGY LABS: ابنِ شبكة عصبية ودرّبها فعلياً في متصفحك — انتشار أمامي وخلفي حقيقيان، نزول تدرّجي بزخم ودفعات، انحدار، أشجار قرار، K-means، استيراد CSV، تصنيف صور بملامح لونية، فرط/نقص ملاءمة، ومقارنة دوال تنشيط. كل الحسابات حقيقية وتجري على جهازك.",
+credit:"المطور مرتضى / Developer Mortada",
+synth:"⚠️ <b>تنبيه صدق البيانات:</b> مجموعات moons/XOR/circles/blobs/spiral والانحدار وK-means الافتراضية <b>عيّنات اصطناعية مولّدة رياضياً للتعليم</b> وموسومة كذلك دائماً — ليست قياسات حقيقية. لبياناتك الحقيقية استورد ملف CSV من تبويب «البيانات والتصدير» أو صورك من تبويب «تصنيف الصور»؛ كل شيء يُحسب محلياً ولا يُرفع لأي خادم.",
+dashTitle:"📊 لوحة التحكم الحية",dashLead:"مؤشرات محسوبة لحظياً من الشبكة والبيانات الفعلية داخل جلستك — تتحدث مع كل حقبة تدريب وإعادة بناء. معيار التدرّج لآخر دفعة صغيرة في الحقبة.",
+kEpoch:"حقبة التدريب (Epoch)",kLoss:"خسارة التدريب (Cross-Entropy)",kAcc:"دقة التدريب",kTest:"دقة الاختبار",
+kParams:"بارامترات الشبكة",kData:"عيّنات البيانات",kGrad:"معيار تدرّج آخر دفعة ‖∇L‖",kTime:"زمن التدريب التراكمي",
+chartLoss:"منحنى الخسارة والدقة عبر الحقب",logTitle:"سجل أحداث الجلسة",
+logNote:"أحداث حقيقية من جلستك الحالية فقط (تدريب، استيراد، تصدير، أخطاء إدخال).",
+tabNet:"🧠 الشبكة العصبية",tabReg:"📈 الانحدار",tabTree:"🌳 أشجار القرار",tabKm:"🎯 K-means",
+tabImg:"🖼️ تصنيف الصور",tabFit:"⚖️ فرط/نقص الملاءمة",tabAct:"〰️ دوال التنشيط",tabData:"🗂️ البيانات والتصدير",tabTheory:"📚 النظرية والمراجع",
+netTitle:"🧠 بناء الشبكة وتدريبها — Forward / Backprop حقيقيان",
+netLead:"شبكة MLP بطبقات مخفية قابلة للضبط ومخرج softmax وخسارة Cross-Entropy. التدريب نزول تدرّجي بدفعات صغيرة مع زخم وتنظيم L2 وDropout اختياريين — كل خطوة محسوبة فعلياً في متصفحك.",
+dsLabel:"مجموعة البيانات",nLabel:"عدد العيّنات الاصطناعية",noiseLabel:"ضوضاء العيّنة الاصطناعية",
+archLabel:"الطبقات المخفية (مثال 8,6)",actLabel:"دالة التنشيط المخفية",lrLabel:"معدل التعلم η",
+momLabel:"الزخم (Momentum)",batchLabel:"حجم الدفعة (Batch)",l2Label:"تنظيم L2 λ",dropLabel:"Dropout",
+seedLabel:"بذرة العشوائية (Seed)",trainBtn:"▶ درّب",pauseBtn:"⏸ إيقاف مؤقت",stepBtn:"خطوة واحدة (حقبة)",
+resetBtn:"↺ إعادة تهيئة",newDataBtn:"عيّنة جديدة بنفس الإعدادات",
+boundaryTitle:"حدّ القرار + نقاط البيانات",boundaryNote:"الخلفية الملوّنة هي تنبؤ الشبكة الحقيقي عند كل نقطة شبكة؛ النقاط هي بيانات التدريب (○) والاختبار (△). يعمل عندما تكون الميزات بُعدين فقط.",
+vizTitle:"الشبكة حيّة: تنشيط العصبونات لنقطة فحص",probeX:"نقطة الفحص x₁",probeY:"نقطة الفحص x₂",
+confTitle:"مصفوفة الالتباس (بيانات الاختبار)",weightsTitle:"أوزان الطبقة الأولى فقط (حقيقية، تتحدث مع التدريب — الكل في تصدير JSON)",
+regTitle:"📈 الانحدار متعدد الحدود مع تنظيم Ridge",
+regLead:"ملاءمة حقيقية بحل المعادلات الطبيعية (XᵀX + λn·diag(0,1,…))θ = Xᵀy (الحد الثابت غير معاقَب) مع تقييم على مجموعة اختبار منفصلة. الدالة المولّدة اصطناعية موسومة، أو استخدم أول عمودين رقميين من CSV المحمّل (x ثم y).",
+regFn:"الدالة المولّدة (اصطناعية)",regDeg:"درجة كثير الحدود",regNoise:"ضوضاء اصطناعية",regN:"عدد النقاط",
+regLam:"تنظيم Ridge λ",regBtn:"لائم النموذج",regCsvBtn:"استخدم CSV المحمّل (أول عمودين رقميين x,y)",
+treeTitle:"🌳 شجرة قرار CART (Gini / Entropy)",
+treeLead:"تُبنى الشجرة فعلياً على بيانات الشبكة الحالية (اصطناعية موسومة أو CSV مستورد) ببحث عن أفضل تقسيم عند كل عقدة (حتى 40 عتبة مرشحة لكل ميزة). العتبات المعروضة بالوحدات الأصلية للبيانات.",
+treeDepth:"أقصى عمق",treeMin:"أدنى عيّنات للورقة/التقسيم",treeCrit:"معيار الشوائب",treeBtn:"ابنِ الشجرة",
+treeAccL:"دقة التدريب",treeTestL:"دقة الاختبار",treeNodesL:"عدد العقد",treeLeavesL:"عدد الأوراق",treeStruct:"بنية الشجرة",
+kmTitle:"🎯 تجميع K-means (خوارزمية Lloyd)",
+kmLead:"خطوات حقيقية: إسناد كل نقطة لأقرب مركز ثم إعادة حساب المراكز، مع قصور ذاتي (Inertia) محسوب ومعامل سيلويت عند n≤400.",
+kmInit:"التهيئة",kmSrc:"مصدر النقاط",kmStepBtn:"خطوة Lloyd واحدة",kmRunBtn:"شغّل حتى التقارب",
+kmIterL:"التكرارات",kmMovedL:"حركة المراكز",kmSilL:"معامل السيلويت",kmInertiaChart:"القصور الذاتي عبر التكرارات",
+imgTitle:"🖼️ تصنيف صورك بملامح لونية حقيقية",
+imgLead:"ارفع صوراً من صنفين تسمّيهما بنفسك؛ يستخرج المختبر ملامح لونية حقيقية من بكسلات كل صورة محلياً ويدرّب شبكة MLP صغيرة (12→10→2 بمخرج softmax وتدرّج حقيقي) عليها، ثم يصنّف صورة اختبار ترفعها.",
+imgBanner:"⚠️ <b>حدود صادقة:</b> هذا <b>ليس</b> CNN مدرّباً ولا يفهم محتوى الصورة — يتعلم فقط من إحصاءات اللون والسطوع والحواف (متوسط RGB وتشبّع/قيمة HSV وهيستوغرام ألوان ومتوسط مقدار حواف Sobel). ينجح عندما يختلف الصنفان لونياً ويفشل عندما يتشابهان لونياً ويختلفان شكلاً. صورك لا تغادر جهازك أبداً.",
+imgClassA:"اسم الصنف الأول",imgFilesA:"صور الصنف الأول",imgClassB:"اسم الصنف الثاني",imgFilesB:"صور الصنف الثاني",
+imgTestFile:"صورة للتصنيف (اختبار)",imgSynthBtn:"عيّنة ألوان اصطناعية موسومة",imgTrainBtn:"درّب المصنّف",
+imgClearBtn:"مسح الصور",imgCountL:"صور محمّلة",imgAccL:"دقة التحقق المتقاطع (Leave-one-out)",imgPredL:"تصنيف صورة الاختبار",
+fitTitle:"⚖️ فرط الملاءمة ونقصها — مقارنة سعة وتنظيم",
+fitLead:"أربع شبكات (صغيرة [2] / متوازنة [8,6] / كبيرة [32,32] بلا تنظيم / كبيرة بنفس التهيئة مع L2 وDropout) تُدرّب فعلياً على نفس العيّنة الاصطناعية الموسومة الصاخبة بمعدل تعلم 0.1؛ قارن فجوة التدريب/الاختبار.",
+fitNoise:"ضوضاء العيّنة",fitN:"عدد العيّنات",fitEpochs:"حقب التدريب",fitBtn:"شغّل المقارنة الحقيقية",
+fitNote:"الشبكة الكبيرة بلا تنظيم تحفظ الضوضاء عادة (فرط ملاءمة: خسارة تدريب منخفضة واختبار مرتفعة)، والصغيرة جداً لا تلتقط الحدّ (نقص ملاءمة). جرّب رفع λ وDropout وراقب الفجوة.",
+actTitle:"〰️ مقارنة دوال التنشيط ومشتقاتها الحقيقية",
+actLead:"رسوم حقيقية لـ sigmoid وtanh وReLU وLeaky ReLU ومشتقاتها، وجدول قيم عند x المختارة، وتجربة تلاشي/انفجار التدرّج عبر طبقات متتالية. softmax دالة مخرج متجهية: تُعرض قيمها لمتجه مثال في الجدول.",
+actX:"قيمة x للجدول",actLayers:"عدد الطبقات لتجربة التلاشي",
+dataTitle:"🗂️ استيراد بياناتك الحقيقية (CSV) والتصدير",
+dataLead:"استورد CSV حقيقياً: أعمدة رقمية للميزات وعمود تصنيف (نصي أو رقمي). يُقسّم 80/20 تدريب/اختبار وتُطبّع الميزات بمتوسط/انحراف التدريب. لا يُرفع شيء لأي خادم.",
+csvFile:"ملف CSV",csvLabelCol:"عمود التصنيف (Label)",csvPaste:"أو الصق CSV هنا",
+csvLoadBtn:"حمّل ودرّب عليه",csvSampleBtn:"مثال CSV صغير (للتجربة فقط)",
+exportTitle:"تصدير النتائج الحقيقية",expWeights:"الأوزان JSON",expHistory:"سجل التدريب CSV",
+expPreds:"التنبؤات CSV",expData:"البيانات الحالية CSV",expReport:"تقرير الجلسة JSON",
+exportNote:"الملفات تُولّد من حالة جلستك الحقيقية الحالية وتُنزّل على جهازك مباشرة.",
+theoryTitle:"📚 النظرية: معادلات وحدود نموذج موثقة",
+theoryLead:"المعادلات التالية هي نفسها المنفّذة في كود هذا المختبر — لا وصف تسويقي.",
+refsTitle:"مراجع علمية",limitsTitle:"حدود النموذج بصراحة",
+footLab:"LAB 04 ضمن MURTAZA ENGINEERING & TECHNOLOGY LABS — مختبرات هندسية جامعية تفاعلية بحسابات حقيقية.",
+contact:"للتواصل",assistant:"صابونة AI · اسألني",send:"إرسال",askPh:"اسأل صابونة عن المختبر أو بياناتك الحية…",
+fullBatch:"كاملة (Full batch)",entropy:"Entropy (إنتروبيا)",randomInit:"عشوائية",
+kmBlobs:"عناقيد اصطناعية موسومة",kmCurrent:"بيانات الشبكة الحالية",
+dsMoons:"أقمار (اصطناعية)",dsXor:"XOR (اصطناعية)",dsCircles:"دوائر (اصطناعية)",dsBlobs:"عناقيد (اصطناعية)",
+dsSpiral:"حلزون (اصطناعية)",dsCsv:"CSV مستورد (بياناتك)",
+regSin:"sin(x) + ضوضاء",regQuad:"x²/4 − x/2 + ضوضاء",regLin:"خطي + ضوضاء",regExp:"exp(x/2)/3 + ضوضاء",
+thinking:"صابونة تفكّر…",unavailable:"عذراً، خدمة الأسئلة العامة غير متاحة حالياً. أسئلة المختبر وبياناتك الحية أجيب عنها محلياً فوراً — جرّب الأسئلة المقترحة.",
+downloaded:"نُزّل الملف ✓"},
+en:{navDash:"Dashboard",navLab:"Lab",navPlatform:"Unified Platform",navMortada:"Mortada Platform",
+title:"LAB 04 — AI Neural Network Visual Lab",
+subtitle:"An interactive university lab in MURTAZA ENGINEERING & TECHNOLOGY LABS: build a neural network and really train it in your browser — true forward/backpropagation, gradient descent with momentum and mini-batches, regression, decision trees, K-means, CSV import, image colour-feature classification, over/underfitting, and activation comparison. Every computation is real and runs on your device.",
+credit:"Developer Mortada / المطور مرتضى",
+synth:"⚠️ <b>Data-honesty notice:</b> the default moons/XOR/circles/blobs/spiral, regression and K-means sets are <b>mathematically generated synthetic teaching samples</b> and are always labelled as such — they are not real measurements. For your real data, import a CSV in the “Data & Export” tab or your photos in the “Image Classification” tab; everything is computed locally and nothing is uploaded.",
+dashTitle:"📊 Live Dashboard",dashLead:"Indicators computed live from the actual network and data in your session — updated every training epoch and rebuild. Gradient norm is for the last mini-batch of the epoch.",
+kEpoch:"Training epoch",kLoss:"Training loss (cross-entropy)",kAcc:"Training accuracy",kTest:"Test accuracy",
+kParams:"Network parameters",kData:"Data samples",kGrad:"Last-batch gradient norm ‖∇L‖",kTime:"Cumulative training time",
+chartLoss:"Loss & accuracy across epochs",logTitle:"Session event log",
+logNote:"Real events from your current session only (training, imports, exports, input errors).",
+tabNet:"🧠 Neural Network",tabReg:"📈 Regression",tabTree:"🌳 Decision Trees",tabKm:"🎯 K-means",
+tabImg:"🖼️ Image Classification",tabFit:"⚖️ Over/Underfitting",tabAct:"〰️ Activations",tabData:"🗂️ Data & Export",tabTheory:"📚 Theory & References",
+netTitle:"🧠 Build & train the network — real Forward / Backprop",
+netLead:"An MLP with configurable hidden layers, softmax output and cross-entropy loss. Training is mini-batch gradient descent with momentum and optional L2 regularisation and dropout — every step really computed in your browser.",
+dsLabel:"Dataset",nLabel:"Synthetic sample count",noiseLabel:"Synthetic sample noise",
+archLabel:"Hidden layers (e.g. 8,6)",actLabel:"Hidden activation",lrLabel:"Learning rate η",
+momLabel:"Momentum",batchLabel:"Batch size",l2Label:"L2 regularisation λ",dropLabel:"Dropout",
+seedLabel:"Random seed",trainBtn:"▶ Train",pauseBtn:"⏸ Pause",stepBtn:"One step (epoch)",
+resetBtn:"↺ Re-initialise",newDataBtn:"New sample, same settings",
+boundaryTitle:"Decision boundary + data points",boundaryNote:"The coloured background is the network's real prediction at each grid point; points are training (○) and test (△) data. Works when features are 2-D.",
+vizTitle:"Live network: neuron activations for a probe point",probeX:"Probe x₁",probeY:"Probe x₂",
+confTitle:"Confusion matrix (test data)",weightsTitle:"First-layer weights only (real, update as you train — all in JSON export)",
+regTitle:"📈 Polynomial regression with Ridge regularisation",
+regLead:"A real fit solving the normal equations (XᵀX + λn·diag(0,1,…))θ = Xᵀy (intercept unpenalised), evaluated on a held-out test set. The generating function is labelled synthetic, or use the first two numeric columns of your loaded CSV (x then y).",
+regFn:"Generating function (synthetic)",regDeg:"Polynomial degree",regNoise:"Synthetic noise",regN:"Point count",
+regLam:"Ridge λ",regBtn:"Fit model",regCsvBtn:"Use loaded CSV (first two numeric columns x,y)",
+treeTitle:"🌳 CART decision tree (Gini / Entropy)",
+treeLead:"The tree is really built on the current network dataset (labelled synthetic or your imported CSV) searching for the best split at every node (up to 40 candidate thresholds per feature). Displayed thresholds are in the data's original units.",
+treeDepth:"Max depth",treeMin:"Min samples per leaf/split",treeCrit:"Impurity criterion",treeBtn:"Build tree",
+treeAccL:"Training accuracy",treeTestL:"Test accuracy",treeNodesL:"Nodes",treeLeavesL:"Leaves",treeStruct:"Tree structure",
+kmTitle:"🎯 K-means clustering (Lloyd's algorithm)",
+kmLead:"Real steps: assign each point to its nearest centroid, then recompute centroids, with computed inertia and silhouette coefficient when n≤400.",
+kmInit:"Initialisation",kmSrc:"Point source",kmStepBtn:"One Lloyd step",kmRunBtn:"Run to convergence",
+kmIterL:"Iterations",kmMovedL:"Centroid movement",kmSilL:"Silhouette coefficient",kmInertiaChart:"Inertia across iterations",
+imgTitle:"🖼️ Classify your images by real colour features",
+imgLead:"Upload images of two classes you name yourself; the lab extracts real colour features from each image's pixels locally and trains a small MLP (12→10→2, softmax output, real gradients) on them, then classifies a test image you upload.",
+imgBanner:"⚠️ <b>Honest limits:</b> this is <b>not</b> a trained CNN and does not understand image content — it learns only from colour/brightness/edge statistics (mean RGB, HSV saturation/value, colour histogram, mean Sobel edge magnitude). It succeeds when classes differ in colour and fails when they share colours but differ in shape. Your images never leave your device.",
+imgClassA:"First class name",imgFilesA:"First class images",imgClassB:"Second class name",imgFilesB:"Second class images",
+imgTestFile:"Image to classify (test)",imgSynthBtn:"Labelled synthetic colour sample",imgTrainBtn:"Train classifier",
+imgClearBtn:"Clear images",imgCountL:"Images loaded",imgAccL:"Leave-one-out cross-validation accuracy",imgPredL:"Test image classification",
+fitTitle:"⚖️ Overfitting vs underfitting — capacity & regularisation",
+fitLead:"Four networks (tiny [2] / balanced [8,6] / large [32,32] unregularised / large with identical initialisation plus L2 and dropout) really train on the same labelled noisy synthetic sample at learning rate 0.1; compare the train/test gap.",
+fitNoise:"Sample noise",fitN:"Sample count",fitEpochs:"Training epochs",fitBtn:"Run the real comparison",
+fitNote:"A large unregularised network usually memorises noise (overfitting: low train loss, high test loss), while a tiny one cannot capture the boundary (underfitting). Raise λ and dropout and watch the gap.",
+actTitle:"〰️ Activation functions and their real derivatives",
+actLead:"Real plots of sigmoid, tanh, ReLU, Leaky ReLU and their derivatives, a value table at your chosen x, and a vanishing/exploding-gradient experiment across stacked layers. Softmax is a vector output function: its values for an example vector are shown in the table.",
+actX:"x value for table",actLayers:"Layers for vanishing experiment",
+dataTitle:"🗂️ Import your real data (CSV) & export",
+dataLead:"Import a real CSV: numeric feature columns plus a label column (text or numeric). Split 80/20 train/test; features normalised by training mean/std. Nothing is uploaded anywhere.",
+csvFile:"CSV file",csvLabelCol:"Label column",csvPaste:"Or paste CSV here",
+csvLoadBtn:"Load & train on it",csvSampleBtn:"Small CSV example (just to try)",
+exportTitle:"Export real results",expWeights:"Weights JSON",expHistory:"Training history CSV",
+expPreds:"Predictions CSV",expData:"Current data CSV",expReport:"Session report JSON",
+exportNote:"Files are generated from your current real session state and downloaded straight to your device.",
+theoryTitle:"📚 Theory: equations & documented model limits",
+theoryLead:"The equations below are exactly what this lab's code implements — no marketing description.",
+refsTitle:"Scientific references",limitsTitle:"Model limits, honestly",
+footLab:"LAB 04 in MURTAZA ENGINEERING & TECHNOLOGY LABS — interactive university engineering labs with real computation.",
+contact:"Contact",assistant:"Sabouna AI · Ask me",send:"Send",askPh:"Ask Sabouna about the lab or your live data…",
+fullBatch:"Full batch",entropy:"Entropy",randomInit:"Random",
+kmBlobs:"Labelled synthetic blobs",kmCurrent:"Current network data",
+dsMoons:"Moons (synthetic)",dsXor:"XOR (synthetic)",dsCircles:"Circles (synthetic)",dsBlobs:"Blobs (synthetic)",
+dsSpiral:"Spiral (synthetic)",dsCsv:"Imported CSV (your data)",
+regSin:"sin(x) + noise",regQuad:"x²/4 − x/2 + noise",regLin:"Linear + noise",regExp:"exp(x/2)/3 + noise",
+thinking:"Sabouna is thinking…",unavailable:"Sorry, the general-question service is unavailable right now. Lab and live-data questions I answer locally at once — try the suggested questions.",
+downloaded:"File downloaded ✓"}};
+function t(k){return (T[lang]&&T[lang][k])||T.en[k]||k;}
+function fmt(v,d){if(v===null||v===undefined||!isFinite(v))return "—";return Number(v).toFixed(d===undefined?4:d);}
+function pct(v){if(v===null||v===undefined||!isFinite(v))return "—";return (v*100).toFixed(1)+"%";}
+var logEl=$("eventLog");
+function log(msg){var d=document.createElement("div");
+ d.textContent=new Date().toLocaleTimeString(lang==="ar"?"ar-EG":"en-GB")+" — "+msg;
+ logEl.prepend(d);while(logEl.children.length>60)logEl.lastChild.remove();}
+/* ---------- state ---------- */
+var S={net:null,rawTrain:[],rawTest:[],train:[],test:[],stats:null,classes:2,classNames:["0","1"],
+ featureNames:["x1","x2"],source:"synthetic:moons",epoch:0,history:[],training:false,timer:null,
+ trainMs:0,lastGrad:null,csvRows:null,csvHeader:null,settingsSnapshot:null};
+var PALETTE=["#38e1ff","#ff5ea8","#34ffb2","#ffc857","#8a7dff","#ff8a5e","#5effc8","#ff4d5e","#7dd0ff","#d0ff5e"];
+function settings(){return{ds:$("dsSel").value,n:+$("nRange").value,noise:+$("noiseRange").value,
+ arch:$("archIn").value,act:$("actSel").value,lr:+$("lrRange").value,mom:+$("momRange").value,
+ batch:+$("batchSel").value,l2:+$("l2Range").value,drop:+$("dropRange").value,seed:+$("seedIn").value||0};}
+function parseArch(str){var parts=String(str).split(/[,\s]+/).filter(Boolean).map(Number);
+ if(!parts.length||parts.length>4)return null;
+ for(var i=0;i<parts.length;i++)if(!Number.isInteger(parts[i])||parts[i]<1||parts[i]>64)return null;
+ return parts;}
+function buildDataset(){
+ var st=settings();
+ if(st.ds==="csv"){
+  if(!S.csvData){log(lang==="ar"?"لا CSV مستورد بعد — استورده من تبويب البيانات أولاً.":"No CSV imported yet — import it in the Data tab first.");
+   $("dsSel").value=S.source.indexOf("synthetic:")===0?S.source.slice(10):"moons";return false;}
+  S.rawTrain=S.csvData.train;S.rawTest=S.csvData.test;S.classes=S.csvData.classes;
+  S.classNames=S.csvData.classNames;S.featureNames=S.csvData.featureNames;
+  S.source=S.csvData.syntheticExample?"synthetic:csv-example":"csv:user-imported";
+ }else{
+  var rng=C.mulberry32(st.seed*7919+13);
+  var data=C.synthData(st.ds,st.n,st.noise,rng);
+  var sp=C.splitData(data,0.8,rng);
+  S.rawTrain=sp.train;S.rawTest=sp.test;S.classes=2;S.classNames=["0","1"];
+  S.featureNames=["x1","x2"];S.source="synthetic:"+st.ds;
+ }
+ S.stats=C.normStats(S.rawTrain);
+ S.train=C.applyNorm(S.rawTrain,S.stats);S.test=C.applyNorm(S.rawTest,S.stats);
+ return true;}
+function buildNet(){
+ var st=settings(),hidden=parseArch(st.arch);
+ if(!hidden){log(lang==="ar"?"معمارية غير صالحة: اكتب 1–4 طبقات، كل واحدة 1–64 عصبوناً، مثال 8,6":"Invalid architecture: 1–4 layers of 1–64 neurons, e.g. 8,6");
+  $("netStatus").innerHTML="<span class='bad'>"+(lang==="ar"?"معمارية غير صالحة — مثال صحيح: 8,6":"Invalid architecture — valid example: 8,6")+"</span>";return false;}
+ var inDim=S.train.length?S.train[0].x.length:2;
+ var rng=C.mulberry32(st.seed*104729+7);
+ S.net=new C.MLP([inDim].concat(hidden,[S.classes]),st.act,rng);
+ S.epoch=0;S.history=[];S.trainMs=0;S.lastGrad=null;S.settingsSnapshot=settings();
+ return true;}
+function rebuildAll(reason){
+ stopTraining();
+ if(!parseArch(settings().arch)){buildNet(); /* keep old data+net, show error, revert selector */
+  $("dsSel").value=S.source.indexOf("synthetic:")===0&&S.source!=="synthetic:csv-example"
+   ?S.source.slice(10):"csv";return false;}
+ if(!buildDataset())return false;
+ if(!buildNet())return false;
+ S.settingsSnapshot=settings();
+ recordHistory();refreshAll();adaptProbeRange();
+ if($("kmSrc").value==="current")kmReset();
+ log((lang==="ar"?"شبكة جديدة ":"New network ")+S.net.sizes.join("→")+" · "+
+  (lang==="ar"?"البيانات: ":"data: ")+S.source+" ("+(S.rawTrain.length+S.rawTest.length)+")"+(reason?" · "+reason:""));
+ return true;
+}
+function adaptProbeRange(){
+ if(!S.rawTrain.length||S.rawTrain[0].x.length!==2)return;
+ var b=dataBounds();
+ [["pxRange",0],["pyRange",1]].forEach(function(pair){
+  var el=$(pair[0]);el.min=b.mn[pair[1]].toFixed(3);el.max=b.mx[pair[1]].toFixed(3);
+  el.step=((b.mx[pair[1]]-b.mn[pair[1]])/160).toFixed(4);
+  if(+el.value<b.mn[pair[1]]||+el.value>b.mx[pair[1]])
+   el.value=((b.mn[pair[1]]+b.mx[pair[1]])/2).toFixed(3);
+  el.dispatchEvent(new Event("input"));});
+}
+function recordHistory(){
+ var tr=S.net.evaluate(S.train),te=S.net.evaluate(S.test);
+ S.history.push({epoch:S.epoch,loss:tr.loss,acc:tr.acc,testLoss:te.loss,testAcc:te.acc,
+  grad:S.lastGrad?S.lastGrad.gradNorm:null});
+ if(S.history.length>2400){ /* thin older half to bound memory/drawing; epochs stay truthful */
+  var half=Math.floor(S.history.length/2),kept=[];
+  for(var i=0;i<half;i+=2)kept.push(S.history[i]);
+  S.history=kept.concat(S.history.slice(half));}
+ return{tr:tr,te:te};}
+function trainEpoch(){
+ var st=settings(),rng=C.mulberry32(st.seed*31+S.epoch*101+5);
+ var data=C.shuffle(S.train.slice(),rng);
+ var bs=st.batch>0?st.batch:data.length,lastG=null,t0=performance.now();
+ for(var i=0;i<data.length;i+=bs){
+  var batch=data.slice(i,i+bs);
+  var g=S.net.batchGrad(batch,{l2:st.l2,dropout:st.drop,rng:rng});
+  S.net.applyGrad(g,st.lr,st.mom);lastG=g;}
+ S.trainMs+=performance.now()-t0;S.epoch++;S.lastGrad=lastG;
+ return recordHistory();}
+function stopTraining(){if(S.timer){clearInterval(S.timer);S.timer=null;}
+ S.training=false;$("trainBtn").textContent=t("trainBtn");}
+function startTraining(){
+ if(S.training){stopTraining();log((lang==="ar"?"أُوقف التدريب مؤقتاً عند الحقبة ":"Training paused at epoch ")+S.epoch);return;}
+ S.training=true;$("trainBtn").textContent=t("pauseBtn");
+ log(lang==="ar"?"بدأ التدريب الحقيقي (نزول تدرّجي بدفعات + زخم)":"Real training started (mini-batch GD + momentum)");
+ S.timer=setInterval(function(){
+  var big=S.net&&S.net.paramCount()>3000,perTick=big?1:3;
+  for(var i=0;i<perTick;i++)trainEpoch();
+  refreshAll(big&&S.epoch%4!==0);
+  checkDivergence();
+ },60);}
+function checkDivergence(){
+ var h=S.history[S.history.length-1];if(!h)return false;
+ if(!isFinite(h.loss)||h.loss>3){stopTraining();
+  log(lang==="ar"?"⚠️ توقف التدريب: الخسارة "+fmt(h.loss,3)+" تشير لتباعد/انهيار (معدل تعلم أو زخم مرتفعان غالباً) — خفّضهما وأعد التهيئة."
+   :"⚠️ Training stopped: loss "+fmt(h.loss,3)+" indicates divergence/collapse (usually learning rate or momentum too high) — lower them and re-initialise.");
+  return true;}
+ return false;}
+/* ---------- charts (real data only) ---------- */
+function axes(ctx,w,h){ctx.strokeStyle="rgba(56,225,255,.25)";ctx.lineWidth=1;
+ ctx.beginPath();ctx.moveTo(44,10);ctx.lineTo(44,h-28);ctx.lineTo(w-10,h-28);ctx.stroke();}
+function drawLossChart(){
+ var cv=$("lossChart"),ctx=cv.getContext("2d"),w=cv.width,h=cv.height;
+ ctx.clearRect(0,0,w,h);axes(ctx,w,h);
+ var H=S.history;if(H.length<1)return;
+ var maxLoss=0.1;H.forEach(function(p){
+  if(isFinite(p.loss))maxLoss=Math.max(maxLoss,p.loss);
+  if(isFinite(p.testLoss))maxLoss=Math.max(maxLoss,p.testLoss);});
+ maxLoss=Math.min(maxLoss,4);
+ function X(e){return 44+(w-60)*(H.length<=1?0:e/Math.max(1,H[H.length-1].epoch));}
+ function YL(v){return 10+(h-44)*(1-Math.min(v,maxLoss)/maxLoss);}
+ function YA(v){return 10+(h-44)*(1-v);}
+ function line(get,y,color){ctx.strokeStyle=color;ctx.lineWidth=2.2;ctx.beginPath();var started=false;
+  H.forEach(function(p){var v=get(p);if(!isFinite(v))return;
+   var x=X(p.epoch),yy=y(v);if(!started){ctx.moveTo(x,yy);started=true;}else ctx.lineTo(x,yy);});ctx.stroke();}
+ line(function(p){return p.loss;},YL,"#38e1ff");
+ line(function(p){return p.testLoss;},YL,"#ff5ea8");
+ line(function(p){return p.acc;},YA,"#34ffb2");
+ line(function(p){return p.testAcc;},YA,"#ffc857");
+ if(H.length===1){ctx.fillStyle="#38e1ff";ctx.beginPath();
+  ctx.arc(X(H[0].epoch),YL(H[0].loss),4,0,7);ctx.fill();}
+ ctx.fillStyle="#9db8d8";ctx.font="12px system-ui";
+ ctx.fillText((lang==="ar"?"حقبة ":"epoch ")+S.epoch,w-92,h-10);
+ ctx.fillText(fmt(maxLoss,2)+(maxLoss>=4?" (clip)":""),6,18);ctx.fillText("0",26,h-30);
+ ctx.fillText("acc 100%",w-76,18);ctx.fillText("0%",w-40,h-30);
+ $("lossLegend").innerHTML="<span style='color:#38e1ff'>—</span> "+(lang==="ar"?"خسارة تدريب":"train loss")+
+  " · <span style='color:#ff5ea8'>—</span> "+(lang==="ar"?"خسارة اختبار":"test loss")+
+  " · <span style='color:#34ffb2'>—</span> "+(lang==="ar"?"دقة تدريب":"train acc")+
+  " · <span style='color:#ffc857'>—</span> "+(lang==="ar"?"دقة اختبار":"test acc");}
+function dataBounds(){
+ var pts=S.rawTrain.concat(S.rawTest),mn=[Infinity,Infinity],mx=[-Infinity,-Infinity];
+ pts.forEach(function(p){for(var j=0;j<2;j++){mn[j]=Math.min(mn[j],p.x[j]);mx[j]=Math.max(mx[j],p.x[j]);}});
+ for(var j=0;j<2;j++){var pad=(mx[j]-mn[j])*0.12+0.05;mn[j]-=pad;mx[j]+=pad;}
+ return{mn:mn,mx:mx};}
+function drawBoundary(cv,predictRaw){
+ var ctx=cv.getContext("2d"),w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);
+ if(!S.rawTrain.length||S.rawTrain[0].x.length!==2){
+  ctx.fillStyle="#9db8d8";ctx.font="15px system-ui";ctx.textAlign="center";
+  ctx.fillText(lang==="ar"?"حدّ القرار يحتاج ميزتين فقط (البيانات الحالية "+(S.rawTrain[0]?S.rawTrain[0].x.length:0)+" ميزات)"
+   :"Decision boundary needs exactly 2 features (current data: "+(S.rawTrain[0]?S.rawTrain[0].x.length:0)+")",w/2,h/2);
+  ctx.textAlign="left";return;}
+ var b=dataBounds(),big=S.net&&S.net.paramCount()>3000,gx=big?36:56,gy=big?34:52,cw=w/gx,ch=h/gy;
+ for(var i=0;i<gx;i++)for(var j=0;j<gy;j++){
+  var x=b.mn[0]+(b.mx[0]-b.mn[0])*(i+0.5)/gx,y=b.mx[1]-(b.mx[1]-b.mn[1])*(j+0.5)/gy;
+  var r=predictRaw([x,y]); /* {cls,conf} */
+  ctx.fillStyle=PALETTE[r.cls%PALETTE.length];
+  ctx.globalAlpha=0.10+0.30*Math.max(0,r.conf-1/S.classes);
+  ctx.fillRect(i*cw,j*ch,cw+1,ch+1);}
+ ctx.globalAlpha=1;
+ function px(p){return[(p.x[0]-b.mn[0])/(b.mx[0]-b.mn[0])*w,(b.mx[1]-p.x[1])/(b.mx[1]-b.mn[1])*h];}
+ S.rawTrain.forEach(function(p){var q=px(p);ctx.beginPath();ctx.arc(q[0],q[1],3.4,0,7);
+  ctx.fillStyle=PALETTE[p.y%PALETTE.length];ctx.fill();ctx.strokeStyle="rgba(0,0,0,.55)";ctx.stroke();});
+ S.rawTest.forEach(function(p){var q=px(p);ctx.beginPath();
+  ctx.moveTo(q[0],q[1]-4.6);ctx.lineTo(q[0]-4.2,q[1]+3.6);ctx.lineTo(q[0]+4.2,q[1]+3.6);ctx.closePath();
+  ctx.fillStyle=PALETTE[p.y%PALETTE.length];ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=0.8;ctx.stroke();});
+}
+function netPredictRaw(x){
+ var xn=x.map(function(v,j){return(v-S.stats.mean[j])/S.stats.std[j];});
+ var p=S.net.predict(xn),cls=0;
+ for(var j=1;j<p.length;j++)if(p[j]>p[cls])cls=j;
+ return{cls:cls,conf:p[cls],probs:p};}
+function drawNetViz(){
+ var cv=$("netCanvas"),ctx=cv.getContext("2d"),w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);
+ if(!S.net)return;
+ var probe=null,acts=null;
+ if(S.train[0]&&S.train[0].x.length===2){
+  probe=[+$("pxRange").value,+$("pyRange").value];
+  var xn=probe.map(function(v,j){return(v-S.stats.mean[j])/S.stats.std[j];});
+  acts=S.net.forward(xn,false,0,null).acts;}
+ else if(S.train.length){acts=S.net.forward(S.train[0].x,false,0,null).acts;probe=S.rawTrain[0].x;}
+ var sizes=S.net.sizes,L=sizes.length,pos=[];
+ for(var l=0;l<L;l++){var col=[];
+  for(var i=0;i<sizes[l];i++)col.push([60+(w-120)*(L===1?0.5:l/(L-1)),h/2+(i-(sizes[l]-1)/2)*Math.min(64,(h-90)/Math.max(1,sizes[l]))]);
+  pos.push(col);}
+ var totalConn=0;for(l=0;l<L-1;l++)totalConn+=sizes[l]*sizes[l+1];
+ var stride=Math.max(1,Math.ceil(totalConn/2500)),connIdx=0;
+ for(l=0;l<L-1;l++)for(i=0;i<sizes[l];i++)for(var j=0;j<sizes[l+1];j++){
+  if((connIdx++%stride)!==0)continue;
+  var wt=S.net.W[l][i][j];
+  ctx.strokeStyle=wt>=0?"rgba(52,255,178,"+Math.min(0.85,Math.abs(wt)*0.55)+")"
+                        :"rgba(255,94,168,"+Math.min(0.85,Math.abs(wt)*0.55)+")";
+  ctx.lineWidth=Math.min(4,0.5+Math.abs(wt)*1.6);
+  ctx.beginPath();ctx.moveTo(pos[l][i][0],pos[l][i][1]);ctx.lineTo(pos[l+1][j][0],pos[l+1][j][1]);ctx.stroke();}
+ for(l=0;l<L;l++)for(i=0;i<sizes[l];i++){
+  var a=acts?acts[l][i]:0,r=13+Math.min(9,Math.abs(a)*8);
+  var g=ctx.createRadialGradient(pos[l][i][0]-4,pos[l][i][1]-4,2,pos[l][i][0],pos[l][i][1],r);
+  g.addColorStop(0,"#eafcff");g.addColorStop(0.45,l===L-1?PALETTE[i%PALETTE.length]:"#38e1ff");g.addColorStop(1,"#123a6b");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(pos[l][i][0],pos[l][i][1],r,0,7);ctx.fill();
+  ctx.strokeStyle="rgba(255,255,255,.5)";ctx.stroke();
+  ctx.fillStyle="#04121f";ctx.font="bold 10px system-ui";ctx.textAlign="center";
+  ctx.fillText(fmt(a,2),pos[l][i][0],pos[l][i][1]+3.5);ctx.textAlign="left";}
+ if(probe&&S.train[0].x.length===2){
+  var pr=netPredictRaw(probe);
+  $("probeOut").innerHTML=(lang==="ar"?"نقطة الفحص (":"Probe (")+fmt(probe[0],2)+", "+fmt(probe[1],2)+") → "+
+   "<b style='color:"+PALETTE[pr.cls%PALETTE.length]+"'>"+esc(S.classNames[pr.cls])+"</b> · "+
+   pr.probs.map(function(p,i2){return esc(S.classNames[i2])+": "+pct(p);}).join(" · ");}
+ else $("probeOut").textContent=lang==="ar"?"التنشيطات المعروضة لأول عيّنة تدريب (البيانات ليست ثنائية البعد).":"Activations shown for the first training sample (data is not 2-D).";
+}
+function refreshTables(){
+ var M=C.confusion(S.test,function(x){var p=S.net.predict(x),c=0;
+  for(var j=1;j<p.length;j++)if(p[j]>p[c])c=j;return c;},S.classes);
+ var html="<table><tr><th>"+(lang==="ar"?"فعلي \\ متنبأ":"actual \\ pred")+"</th>"+
+  S.classNames.map(function(n){return "<th>"+esc(n)+"</th>";}).join("")+"</tr>";
+ M.forEach(function(row,i){html+="<tr><th>"+esc(S.classNames[i])+"</th>"+
+  row.map(function(v,j){return "<td"+(i===j?" style='background:rgba(52,255,178,.16);font-weight:900'":"")+">"+v+"</td>";}).join("")+"</tr>";});
+ $("confBox").innerHTML=html+"</table>";
+ var W=S.net.W[0],maxR=Math.min(W.length,14),maxC=Math.min(W[0].length,14);
+ var wh="<table><tr><th>"+(lang==="ar"?"ميزة":"feature")+"</th>"+
+  W[0].slice(0,maxC).map(function(_,j){return "<th>h"+(j+1)+"</th>";}).join("")+"</tr>";
+ W.slice(0,maxR).forEach(function(row,i){wh+="<tr><th>"+esc(S.featureNames[i]||("x"+(i+1)))+"</th>"+
+  row.slice(0,maxC).map(function(v){return "<td style='color:"+(v>=0?"#34ffb2":"#ff5ea8")+"'>"+fmt(v,3)+"</td>";}).join("")+"</tr>";});
+ wh+="<tr><th>bias</th>"+S.net.b[0].slice(0,maxC).map(function(v){return "<td>"+fmt(v,3)+"</td>";}).join("")+"</tr></table>";
+ if(W.length>maxR||W[0].length>maxC)wh+="<p class='note'>"+
+  (lang==="ar"?"يُعرض أول "+maxR+" ميزة × "+maxC+" عصبوناً فقط للأداء — الكل في تصدير JSON."
+   :"Showing first "+maxR+" features × "+maxC+" neurons for performance — all in JSON export.")+"</p>";
+ $("weightsBox").innerHTML=wh;}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function refreshDashboard(){
+ var h=S.history[S.history.length-1]||{};
+ $("kEpoch").textContent=S.epoch;
+ $("kLoss").textContent=fmt(h.loss,4);$("kAcc").textContent=pct(h.acc);$("kTest").textContent=pct(h.testAcc);
+ $("kParams").textContent=S.net?S.net.paramCount():0;
+ $("kData").textContent=S.rawTrain.length+S.rawTest.length;
+ $("kGrad").textContent=S.lastGrad?fmt(S.lastGrad.gradNorm,4):"—";
+ $("kTime").textContent=(S.trainMs/1000).toFixed(1)+"s";
+ $("netStatus").innerHTML=(lang==="ar"?"المعمارية ":"Architecture ")+"<b>"+(S.net?S.net.sizes.join(" → "):"—")+"</b> · "+
+  (lang==="ar"?"المصدر: ":"source: ")+"<b>"+esc(S.source)+"</b> · "+
+  (lang==="ar"?"تدريب/اختبار: ":"train/test: ")+S.rawTrain.length+"/"+S.rawTest.length+" · "+
+  (lang==="ar"?"خسارة ":"loss ")+fmt(h.loss,4)+" · "+(lang==="ar"?"دقة اختبار ":"test acc ")+pct(h.testAcc);
+ drawLossChart();}
+function refreshAll(light){refreshDashboard();
+ drawBoundary($("boundCanvas"),netPredictRaw);drawNetViz();
+ if(!light)refreshTables();}
+
+/* ---------- regression ---------- */
+var REG={xs:[],ys:[],coef:null,source:"synthetic"};
+function regGenerate(){
+ var fn=$("regFnSel").value,n=+$("regN").value,noise=+$("regNoise").value;
+ var rng=C.mulberry32(1234+n),xs=[],ys=[];
+ for(var i=0;i<n;i++){var x=-3+6*rng(),y;
+  if(fn==="sin")y=Math.sin(x)*1.4;else if(fn==="quad")y=x*x/4-x/2;
+  else if(fn==="exp")y=Math.exp(x/2)/3-0.6;else y=0.8*x+0.3;
+  xs.push(x);ys.push(y+C.gauss(rng)*noise);}
+ REG.xs=xs;REG.ys=ys;REG.source="synthetic:"+fn;}
+function regFit(){
+ if(!REG.xs.length)regGenerate();
+ if(Math.max.apply(null,REG.xs)-Math.min.apply(null,REG.xs)<1e-12){
+  $("regCoef").innerHTML="<span class='bad'>"+(lang==="ar"?"عمود x ثابت — لا انحدار ممكناً.":"x column is constant — regression impossible.")+"</span>";return;}
+ var deg=+$("regDeg").value,lam=+$("regLam").value;
+ var idx=C.shuffle(REG.xs.map(function(_,i){return i;}),C.mulberry32(99));
+ var k=Math.floor(idx.length*0.8),tr=idx.slice(0,k),te=idx.slice(k);
+ var coef=C.polyFit(tr.map(function(i){return REG.xs[i];}),tr.map(function(i){return REG.ys[i];}),deg,lam);
+ REG.coef=coef;
+ var mTe=C.regMetrics(te.map(function(i){return REG.xs[i];}),te.map(function(i){return REG.ys[i];}),coef);
+ var mTr=C.regMetrics(tr.map(function(i){return REG.xs[i];}),tr.map(function(i){return REG.ys[i];}),coef);
+ $("regR2").textContent=fmt(mTe.r2,3);$("regRmse").textContent=fmt(mTe.rmse,3);
+ $("regMae").textContent=fmt(mTe.mae,3);$("regTrainR2").textContent=fmt(mTr.r2,3);
+ $("regCoef").innerHTML=(lang==="ar"?"المصدر: ":"Source: ")+"<b>"+esc(REG.source)+"</b> · θ = ["+
+  coef.map(function(v){return fmt(v,4);}).join(", ")+"] · "+
+  (lang==="ar"?"تدريب/اختبار: ":"train/test: ")+tr.length+"/"+te.length;
+ var cv=$("regCanvas"),ctx=cv.getContext("2d"),w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);axes(ctx,w,h);
+ var mnX=Math.min.apply(null,REG.xs),mxX=Math.max.apply(null,REG.xs),
+     mnY=Math.min.apply(null,REG.ys),mxY=Math.max.apply(null,REG.ys),pad=(mxY-mnY)*0.15+0.1;mnY-=pad;mxY+=pad;
+ function X(x){return 44+(w-60)*(x-mnX)/(mxX-mnX);}function Y(y){return 10+(h-44)*(1-(y-mnY)/(mxY-mnY));}
+ ctx.strokeStyle="#34ffb2";ctx.lineWidth=2.6;ctx.beginPath();
+ for(var i=0;i<=160;i++){var x=mnX+(mxX-mnX)*i/160,y=C.polyEval(coef,x);
+  if(i===0)ctx.moveTo(X(x),Y(y));else ctx.lineTo(X(x),Y(y));}
+ ctx.stroke();
+ var testSet={};te.forEach(function(i){testSet[i]=1;});
+ REG.xs.forEach(function(x,i){ctx.beginPath();ctx.arc(X(x),Y(REG.ys[i]),3.4,0,7);
+  ctx.fillStyle=testSet[i]?"rgba(255,200,87,.95)":"rgba(56,225,255,.85)";ctx.fill();});
+ ctx.fillStyle="#9db8d8";ctx.font="12px system-ui";
+ ctx.fillText(lang==="ar"?"سماوي=تدريب · أصفر=اختبار":"cyan=train · amber=test",52,20);
+ log((lang==="ar"?"انحدار: درجة ":"Regression: degree ")+deg+" · R²(test)="+fmt(mTe.r2,3)+" · RMSE="+fmt(mTe.rmse,3));}
+/* ---------- decision tree ---------- */
+function treeRun(){
+ if(!S.train.length)return;
+ var opts={maxDepth:+$("treeDepth").value,minLeaf:+$("treeMin").value,
+  crit:$("treeCrit").value,classes:S.classes};
+ var tree=C.buildTree(S.train,opts,0),st=C.treeStats(tree);
+ function acc(data){var ok=0;data.forEach(function(p){if(C.treePredict(tree,p.x)===p.y)ok++;});
+  return data.length?ok/data.length:NaN;}
+ $("treeAcc").textContent=pct(acc(S.train));$("treeTestAcc").textContent=pct(acc(S.test));
+ $("treeNodes").textContent=st.nodes;$("treeLeaves").textContent=st.leaves;
+ var lines=[];
+ (function walk(node,prefix){
+  if(node.leaf){lines.push(prefix+"→ "+S.classNames[node.pred]+"  (n="+node.n+", counts=["+node.counts.join(",")+"])");return;}
+  var rawThr=S.stats.mean[node.feature]+node.threshold*S.stats.std[node.feature];
+  lines.push(prefix+(S.featureNames[node.feature]||("x"+(node.feature+1)))+" ≤ "+fmt(rawThr,3)+" ?  (n="+node.n+")");
+  walk(node.left,prefix+"  ├─ ");walk(node.right,prefix+"  └─ ");})(tree,"");
+ $("treeBox").textContent=lines.join("\n");
+ drawBoundary($("treeCanvas"),function(x){
+  var xn=x.map(function(v,j){return(v-S.stats.mean[j])/S.stats.std[j];});
+  return{cls:C.treePredict(tree,xn),conf:1};});
+ log((lang==="ar"?"شجرة قرار: ":"Decision tree: ")+st.nodes+(lang==="ar"?" عقدة، دقة اختبار ":" nodes, test acc ")+pct(acc(S.test)));}
+ /* ---------- K-means ---------- */
+var KM={points:[],cents:[],iter:0,inertias:[],assign:[],counts:[]};
+var kmSeedCounter=0;
+function kmReset(){
+ var src=$("kmSrc").value,k=+$("kmK").value;
+ kmSeedCounter++;
+ var rng=C.mulberry32(555+k+kmSeedCounter*7919);
+ if(src==="current"&&S.rawTrain.length&&S.rawTrain[0].x.length===2)
+  KM.points=S.rawTrain.concat(S.rawTest).map(function(p){return p.x.slice();});
+ else{
+  if(src==="current")log(lang==="ar"?"بيانات الشبكة الحالية ليست ثنائية البعد — K-means يعرض عناقيد اصطناعية موسومة بدلاً منها."
+   :"Current network data is not 2-D — K-means shows labelled synthetic blobs instead.");
+  KM.points=[];var centers=[[-0.8,-0.6],[0.8,-0.5],[-0.6,0.75],[0.75,0.7]];
+  var dataRng=C.mulberry32(424242); /* fixed data across K so comparisons are valid */
+  for(var i=0;i<260;i++){var c=centers[i%4];
+   KM.points.push([c[0]+C.gauss(dataRng)*0.24,c[1]+C.gauss(dataRng)*0.24]);}}
+ KM.cents=C.kmeansInit(KM.points,k,$("kmInit").value,rng);
+ KM.iter=0;KM.inertias=[];KM.counts=[];
+ var initAssign=C.kmeansStep(KM.points,KM.cents);
+ KM.assign=initAssign.assign;KM.counts=initAssign.counts;
+ kmDraw(null);
+ $("kmIter").textContent=0;$("kmInertia").textContent="—";$("kmMoved").textContent="—";$("kmSil").textContent="—";
+ $("kmTable").innerHTML="";}
+function kmDraw(step){
+ var cv=$("kmCanvas"),ctx=cv.getContext("2d"),w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);
+ var all=KM.points.concat(KM.cents),mn=[Infinity,Infinity],mx=[-Infinity,-Infinity];
+ all.forEach(function(p){for(var j=0;j<2;j++){mn[j]=Math.min(mn[j],p[j]);mx[j]=Math.max(mx[j],p[j]);}});
+ for(var j=0;j<2;j++){var pad=(mx[j]-mn[j])*0.1+0.05;mn[j]-=pad;mx[j]+=pad;}
+ function X(x){return 20+(w-40)*(x-mn[0])/(mx[0]-mn[0]);}
+ function Y(y){return h-20-(h-40)*(y-mn[1])/(mx[1]-mn[1]);}
+ KM.points.forEach(function(p,i){ctx.beginPath();ctx.arc(X(p[0]),Y(p[1]),3.4,0,7);
+  ctx.fillStyle=PALETTE[(KM.assign[i]||0)%PALETTE.length];ctx.globalAlpha=0.85;ctx.fill();ctx.globalAlpha=1;});
+ KM.cents.forEach(function(c,i){ctx.beginPath();ctx.arc(X(c[0]),Y(c[1]),11,0,7);
+  ctx.fillStyle=PALETTE[i%PALETTE.length];ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2.4;ctx.stroke();
+  ctx.fillStyle="#04121f";ctx.font="bold 11px system-ui";ctx.textAlign="center";
+  ctx.fillText(String(i+1),X(c[0]),Y(c[1])+4);ctx.textAlign="left";});
+ var ch=$("kmChart"),c2=ch.getContext("2d");c2.clearRect(0,0,ch.width,ch.height);axes(c2,ch.width,ch.height);
+ if(KM.inertias.length){var mxI=Math.max.apply(null,KM.inertias);
+  c2.strokeStyle="#ffc857";c2.lineWidth=2.4;c2.beginPath();
+  KM.inertias.forEach(function(v,i){var x=44+(ch.width-60)*(KM.inertias.length<=1?0:i/(KM.inertias.length-1)),
+   y=10+(ch.height-44)*(1-v/mxI);if(i===0)c2.moveTo(x,y);else c2.lineTo(x,y);});
+  c2.stroke();c2.fillStyle="#9db8d8";c2.font="12px system-ui";c2.fillText(fmt(mxI,1),4,18);}
+ if(step){var html="<table><tr><th>#</th><th>"+(lang==="ar"?"المركز":"centroid")+"</th><th>n</th></tr>";
+  KM.cents.forEach(function(c,i){html+="<tr><td style='color:"+PALETTE[i%PALETTE.length]+"'><b>"+(i+1)+"</b></td><td>("+
+   fmt(c[0],3)+", "+fmt(c[1],3)+")</td><td>"+(step.counts[i]||0)+"</td></tr>";});
+  $("kmTable").innerHTML=html+"</table>";}}
+function kmStep(){
+ if(!KM.points.length)kmReset();
+ var step=C.kmeansStep(KM.points,KM.cents);
+ KM.cents=step.centroids;KM.iter++;
+ /* re-assign to the NEW centroids so displayed inertia/counts match what is drawn */
+ var shown=C.kmeansStep(KM.points,KM.cents);
+ KM.assign=shown.assign;KM.counts=shown.counts;
+ KM.inertias.push(shown.inertia);step.inertia=shown.inertia;step.counts=shown.counts;
+ if(shown.counts.indexOf(0)>-1)log(lang==="ar"?"⚠️ عنقود فارغ (n=0) — مركزه ميت؛ جرّب تهيئة k-means++ أو إعادة الضبط."
+  :"⚠️ Empty cluster (n=0) — its centroid is dead; try k-means++ or reset.");
+ $("kmIter").textContent=KM.iter;$("kmInertia").textContent=fmt(step.inertia,2);
+ $("kmMoved").textContent=fmt(step.moved,4);
+ var sil=C.silhouette(KM.points,KM.assign,KM.cents.length);
+ $("kmSil").textContent=isFinite(sil)?fmt(sil,3):
+  (KM.points.length>400?"n>400":(lang==="ar"?"غير معرّف":"undefined"));
+ kmDraw(step);return step;}
+/* ---------- image colour-feature classification ---------- */
+var IMG={items:[],model:null,stats:null,names:["A","B"]};
+function imgFeatures(img){
+ var cv=document.createElement("canvas");cv.width=48;cv.height=48;
+ var ctx=cv.getContext("2d");ctx.drawImage(img,0,0,48,48);
+ var d=ctx.getImageData(0,0,48,48).data,n=48*48;
+ var mr=0,mg=0,mb=0,ms=0,mv=0,hist=new Array(6).fill(0),gray=new Float32Array(n);
+ for(var i=0;i<n;i++){var r=d[i*4]/255,g=d[i*4+1]/255,b=d[i*4+2]/255;
+  mr+=r;mg+=g;mb+=b;gray[i]=0.299*r+0.587*g+0.114*b;
+  var mx=Math.max(r,g,b),mn=Math.min(r,g,b),df=mx-mn;
+  ms+=mx>0?df/mx:0;mv+=mx;
+  var hue=0;if(df>1e-9){if(mx===r)hue=((g-b)/df)%6;else if(mx===g)hue=(b-r)/df+2;else hue=(r-g)/df+4;
+   hue*=60;if(hue<0)hue+=360;}
+  hist[Math.min(5,Math.floor(hue/60))]+=df>0.08?1:0;}
+ var edge=0,ec=0;
+ for(var y=1;y<47;y++)for(var x=1;x<47;x++){var idx=y*48+x;
+  var gx=-gray[idx-49]-2*gray[idx-1]-gray[idx+47]+gray[idx-47]+2*gray[idx+1]+gray[idx+49];
+  var gy=-gray[idx-49]-2*gray[idx-48]-gray[idx-47]+gray[idx+47]+2*gray[idx+48]+gray[idx+49];
+  edge+=Math.sqrt(gx*gx+gy*gy);ec++;}
+ var hsum=hist.reduce(function(a,b){return a+b;},0)||1;
+ return[mr/n,mg/n,mb/n,ms/n,mv/n,edge/ec].concat(hist.map(function(v){return v/hsum;}));}
+var FEAT_NAMES=["meanR","meanG","meanB","meanSat","meanVal","edgeDensity","hue0-60","hue60-120","hue120-180","hue180-240","hue240-300","hue300-360"];
+function imgInvalidate(){
+ if(IMG.model){IMG.model=null;$("imgAcc").textContent="—";$("imgPred").textContent="—";
+  $("imgStatus").textContent=lang==="ar"?"تغيّرت البيانات — أعد تدريب المصنّف.":"Data changed — retrain the classifier.";}}
+function imgAddFiles(files,cls){
+ if(!files.length)return;
+ if(IMG.items.length+files.length>40){
+  $("imgStatus").innerHTML="<span class='bad'>"+(lang==="ar"?"حدّ الصور 40 حتى يبقى التحقق Leave-one-out سلساً على الهاتف.":"Image limit is 40 so leave-one-out validation stays smooth on a phone.")+"</span>";return;}
+ imgInvalidate();
+ Array.prototype.forEach.call(files,function(file){
+  var url=URL.createObjectURL(file),img=new Image();
+  img.onload=function(){IMG.items.push({x:imgFeatures(img),y:cls,url:url,name:file.name});imgRender();};
+  img.onerror=function(){URL.revokeObjectURL(url);
+   $("imgStatus").innerHTML="<span class='bad'>"+(lang==="ar"?"تعذّر قراءة صورة: ":"Could not read image: ")+esc(file.name)+"</span>";
+   log((lang==="ar"?"تعذّر قراءة صورة: ":"Could not read image: ")+file.name);};
+  img.src=url;});}
+function imgRender(){
+ $("imgCount").textContent=IMG.items.length;
+ $("imgThumbs").innerHTML=IMG.items.map(function(it){
+  return "<figure><img src='"+it.url+"' alt=''><figcaption>"+esc(IMG.names[it.y])+"</figcaption></figure>";}).join("");
+ if(IMG.items.length){
+  var html="<table><tr><th>"+(lang==="ar"?"الصورة":"image")+"</th><th>"+(lang==="ar"?"الصنف":"class")+"</th>"+
+   FEAT_NAMES.map(function(f){return "<th>"+f+"</th>";}).join("")+"</tr>";
+  IMG.items.slice(0,14).forEach(function(it){html+="<tr><td>"+esc(it.name||"synthetic")+"</td><td>"+esc(IMG.names[it.y])+"</td>"+
+   it.x.map(function(v){return "<td>"+fmt(v,3)+"</td>";}).join("")+"</tr>";});
+  $("imgFeatBox").innerHTML=html+"</table>";}
+ else $("imgFeatBox").innerHTML="";}
+function imgTrainModel(data){
+ var st=C.normStats(data),norm=C.applyNorm(data,st);
+ var net=new C.MLP([data[0].x.length,10,2],"tanh",C.mulberry32(2024));
+ var rng=C.mulberry32(7);
+ for(var e=0;e<400;e++){var g=net.batchGrad(norm,{l2:0.001,rng:rng});net.applyGrad(g,0.5,0.9);}
+ return{net:net,stats:st};}
+function imgTrain(){
+ IMG.names=[$("imgNameA").value||"A",$("imgNameB").value||"B"];
+ var a=IMG.items.filter(function(i){return i.y===0;}).length,
+     b=IMG.items.filter(function(i){return i.y===1;}).length;
+ if(a<2||b<2){$("imgStatus").innerHTML="<span class='bad'>"+
+  (lang==="ar"?"يلزم صورتان على الأقل من كل صنف للتدريب والتحقق الصادق (الحالي: "+a+"/"+b+")."
+   :"Need at least 2 images per class for honest training/validation (now: "+a+"/"+b+").")+"</span>";return;}
+ var m=imgTrainModel(IMG.items);IMG.model=m.net;IMG.stats=m.stats;
+ var ok=0;
+ IMG.items.forEach(function(it,i){
+  var rest=IMG.items.filter(function(_,j){return j!==i;});
+  var mm=imgTrainModel(rest);
+  var xn=it.x.map(function(v,j){return(v-mm.stats.mean[j])/mm.stats.std[j];});
+  var p=mm.net.predict(xn);if((p[1]>p[0]?1:0)===it.y)ok++;});
+ $("imgAcc").textContent=pct(ok/IMG.items.length);
+ var synthCount=IMG.items.filter(function(i){return(i.name||"").indexOf("synthetic-")===0;}).length;
+ $("imgStatus").innerHTML="<span class='ok'>"+(lang==="ar"?"دُرّب المصنّف على ":"Classifier trained on ")+
+  IMG.items.length+(lang==="ar"?" صورة بملامح لونية":" images by colour features")+
+  (synthCount?(lang==="ar"?" (منها "+synthCount+" اصطناعية موسومة)":" (including "+synthCount+" labelled synthetic)"):"")+
+  (lang==="ar"?". دقة Leave-one-out: ":". Leave-one-out accuracy: ")+pct(ok/IMG.items.length)+"</span>";
+ imgRender();
+ log((lang==="ar"?"مصنّف صور لوني: ":"Colour image classifier: ")+IMG.items.length+" · LOO "+pct(ok/IMG.items.length));}
+function imgSynthetic(){
+ if(IMG.items.length+10>40){$("imgStatus").innerHTML="<span class='bad'>"+
+  (lang==="ar"?"حدّ الصور 40.":"Image limit is 40.")+"</span>";return;}
+ imgInvalidate();
+ var rng=C.mulberry32(88+IMG.items.length);
+ for(var i=0;i<10;i++){var warm=i<5,cv=document.createElement("canvas");cv.width=cv.height=48;
+  var ctx=cv.getContext("2d");
+  var base=warm?[210+rng()*40,90+rng()*60,40+rng()*40]:[40+rng()*40,110+rng()*60,205+rng()*45];
+  ctx.fillStyle="rgb("+base.map(Math.round).join(",")+")";ctx.fillRect(0,0,48,48);
+  for(var k=0;k<40;k++){ctx.fillStyle="rgba("+(base[0]+C.gauss(rng)*30)+","+(base[1]+C.gauss(rng)*30)+","+(base[2]+C.gauss(rng)*30)+",.5)";
+   ctx.fillRect(rng()*48,rng()*48,6,6);}
+  IMG.items.push({x:imgFeatures(cv),y:warm?0:1,url:cv.toDataURL(),name:"synthetic-"+(warm?"warm":"cool")+"-"+i});}
+ IMG.names=[$("imgNameA").value||"A",$("imgNameB").value||"B"];
+ imgRender();
+ $("imgStatus").textContent=lang==="ar"?"أُضيفت 10 صور ألوان اصطناعية موسومة (دافئة/باردة) للتجربة — ليست صوراً حقيقية."
+  :"Added 10 labelled synthetic colour images (warm/cool) to try — not real photos.";
+ log(lang==="ar"?"عيّنة صور اصطناعية موسومة أُضيفت":"Labelled synthetic image sample added");}
+/* ---------- over / underfitting ---------- */
+function fitRun(){
+ var noise=+$("fitNoise").value,n=+$("fitN").value,l2=+$("fitL2").value,
+     drop=+$("fitDrop").value,epochs=+$("fitEpochs").value;
+ var rng=C.mulberry32(4242),data=C.synthData("moons",n,noise,rng),sp=C.splitData(data,0.75,rng);
+ var st=C.normStats(sp.train),tr=C.applyNorm(sp.train,st),te=C.applyNorm(sp.test,st);
+ var configs=[
+  {name:lang==="ar"?"صغيرة جداً [2] — نقص ملاءمة متوقع":"Tiny [2] — expect underfit",hidden:[2],l2:0,drop:0,color:"#ffc857",seed:100},
+  {name:lang==="ar"?"متوازنة [8,6] + L2=0.001":"Balanced [8,6] + L2=0.001",hidden:[8,6],l2:0.001,drop:0,color:"#34ffb2",seed:101},
+  {name:lang==="ar"?"كبيرة [32,32] بلا تنظيم":"Large [32,32] unregularised",hidden:[32,32],l2:0,drop:0,color:"#ff5ea8",seed:102},
+  {name:(lang==="ar"?"كبيرة [32,32] + L2=":"Large [32,32] + L2=")+fmt(l2,3)+" + dropout="+fmt(drop,2)+(lang==="ar"?" (نفس التهيئة)":" (same init)"),
+   hidden:[32,32],l2:l2,drop:drop,color:"#38e1ff",seed:102}];
+ var results=[];
+ function runOne(ci){
+  var cfg=configs[ci];
+  var net=new C.MLP([2].concat(cfg.hidden,[2]),"tanh",C.mulberry32(cfg.seed));
+  var r2=C.mulberry32(900+(ci<2?ci:2)),hist=[];
+  for(var e=0;e<epochs;e++){
+   var shuffled=C.shuffle(tr.slice(),r2);
+   for(var i=0;i<shuffled.length;i+=16){
+    var g=net.batchGrad(shuffled.slice(i,i+16),{l2:cfg.l2,dropout:cfg.drop,rng:r2});
+    net.applyGrad(g,0.1,0.9);}
+   if(e%10===0||e===epochs-1)hist.push({e:e,tr:net.evaluate(tr),te:net.evaluate(te)});}
+  results.push({cfg:cfg,net:net,hist:hist,params:net.paramCount(),
+   finalTr:net.evaluate(tr),finalTe:net.evaluate(te)});
+  if(ci+1<configs.length){
+   $("fitHint").textContent=(lang==="ar"?"جارٍ تدريب النماذج فعلياً… ":"Really training the models… ")+(ci+2)+"/4";
+   setTimeout(function(){runOne(ci+1);},20);return;}
+  finishFit(results,epochs);
+ }
+ $("fitHint").textContent=(lang==="ar"?"جارٍ تدريب النماذج فعلياً… ":"Really training the models… ")+"1/4";
+ runOne(0);
+}
+function finishFit(results,epochs){
+ $("fitHint").textContent="";$("fitBtn").disabled=false;
+ var cv=$("fitCanvas"),ctx=cv.getContext("2d"),w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);axes(ctx,w,h);
+ var mx=0.2;results.forEach(function(r){r.hist.forEach(function(p){mx=Math.max(mx,p.te.loss);});});mx=Math.min(mx,3);
+ results.forEach(function(r){
+  [["tr",0.45],["te",1]].forEach(function(pair){
+   ctx.strokeStyle=r.cfg.color;ctx.globalAlpha=pair[1];ctx.lineWidth=pair[0]==="te"?2.6:1.6;
+   ctx.setLineDash(pair[0]==="tr"?[5,4]:[]);ctx.beginPath();
+   r.hist.forEach(function(p,i){var x=44+(w-60)*p.e/Math.max(1,epochs-1),
+    y=10+(h-44)*(1-Math.min(p[pair[0]].loss,mx)/mx);
+    if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});
+   ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;});});
+ ctx.fillStyle="#9db8d8";ctx.font="12px system-ui";
+ ctx.fillText(lang==="ar"?"خسارة الاختبار (متصل) والتدريب (متقطع)":"test loss (solid) & train loss (dashed)",52,20);
+ var html="<table><tr><th>"+(lang==="ar"?"النموذج":"model")+"</th><th>params</th><th>"+
+  (lang==="ar"?"خسارة تدريب":"train loss")+"</th><th>"+(lang==="ar"?"خسارة اختبار":"test loss")+"</th><th>"+
+  (lang==="ar"?"دقة تدريب":"train acc")+"</th><th>"+(lang==="ar"?"دقة اختبار":"test acc")+"</th><th>"+
+  (lang==="ar"?"الفجوة":"gap")+"</th></tr>";
+ results.forEach(function(r){html+="<tr><td style='color:"+r.cfg.color+"'><b>"+esc(r.cfg.name)+"</b></td><td>"+
+  r.params+"</td><td>"+fmt(r.finalTr.loss,4)+"</td><td>"+fmt(r.finalTe.loss,4)+"</td><td>"+
+  pct(r.finalTr.acc)+"</td><td>"+pct(r.finalTe.acc)+"</td><td>"+fmt(r.finalTe.loss-r.finalTr.loss,4)+"</td></tr>";});
+ $("fitTable").innerHTML=html+"</table>";S.lastFit=results;
+ log((lang==="ar"?"مقارنة ملاءمة حقيقية على عيّنة اصطناعية موسومة: ":"Real fit comparison on labelled synthetic sample: ")+
+  results.map(function(r){return r.cfg.hidden.join("x")+" test="+pct(r.finalTe.acc);}).join(" · "));}
+/* ---------- activations ---------- */
+function actDraw(){
+ var names=["sigmoid","tanh","relu","leaky"],colors={sigmoid:"#38e1ff",tanh:"#34ffb2",relu:"#ffc857",leaky:"#ff5ea8"};
+ [["actCanvas",false],["actDCanvas",true]].forEach(function(pair){
+  var cv=$(pair[0]),ctx=cv.getContext("2d"),w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);
+  var yMin=pair[1]?-0.1:-1.6,yMax=pair[1]?1.15:4.2;
+  function X(x){return 34+(w-48)*(x+4)/8;}function Y(y){return 12+(h-36)*(1-(y-yMin)/(yMax-yMin));}
+  ctx.strokeStyle="rgba(56,225,255,.3)";ctx.beginPath();
+  ctx.moveTo(X(-4),Y(0));ctx.lineTo(X(4),Y(0));ctx.moveTo(X(0),12);ctx.lineTo(X(0),h-24);ctx.stroke();
+  names.forEach(function(nm){ctx.strokeStyle=colors[nm];ctx.lineWidth=2.4;ctx.beginPath();
+   for(var i=0;i<=160;i++){var x=-4+8*i/160,y=pair[1]?C.ACT[nm].d(x):C.ACT[nm].f(x);
+    y=Math.max(yMin,Math.min(yMax,y));
+    if(i===0)ctx.moveTo(X(x),Y(y));else ctx.lineTo(X(x),Y(y));}
+   ctx.stroke();});
+  ctx.font="12px system-ui";names.forEach(function(nm,i){ctx.fillStyle=colors[nm];
+   ctx.fillText(nm,44+i*86,20);});});
+ var x=+$("actX").value;
+ var html="<table><tr><th>f</th><th>f("+fmt(x,2)+")</th><th>f′("+fmt(x,2)+")</th><th>"+
+  (lang==="ar"?"المدى":"range")+"</th></tr>";
+ var ranges={sigmoid:"(0,1)",tanh:"(-1,1)",relu:"[0,∞)",leaky:"(-∞,∞)"};
+ names.forEach(function(nm){html+="<tr><td style='color:"+colors[nm]+"'><b>"+nm+"</b></td><td>"+
+  fmt(C.ACT[nm].f(x),5)+"</td><td>"+fmt(C.ACT[nm].d(x),5)+"</td><td>"+ranges[nm]+"</td></tr>";});
+ var sm=C.softmax([x,0,-x]);
+ html+="<tr><td style='color:#8a7dff'><b>softmax</b></td><td colspan='2'>softmax(["+fmt(x,2)+", 0, "+fmt(-x,2)+"]) = ["+
+  sm.map(function(v){return fmt(v,4);}).join(", ")+"]</td><td>(0,1), Σ=1</td></tr></table>";
+ $("actTable").innerHTML=html;
+ var layers=+$("actLayers").value;
+ var parts=names.map(function(nm){
+  var prod=Math.pow(Math.abs(C.ACT[nm].d(x)),layers);
+  return "<b style='color:"+colors[nm]+"'>"+nm+"</b>: |f′|^"+layers+" = "+
+   (prod===0?"0":prod<1e-4?prod.toExponential(2):fmt(prod,4));});
+ $("actVanish").innerHTML=(lang==="ar"
+  ?"تجربة تلاشي التدرّج: إذا مرّ التدرّج عبر "+layers+" طبقة بنفس المشتقة عند x="+fmt(x,2)+" يتضاعف بهذا العامل تقريباً — "
+  :"Vanishing-gradient experiment: a gradient passing "+layers+" layers with the same derivative at x="+fmt(x,2)+" scales by roughly this factor — ")+
+  parts.join(" · ")+(lang==="ar"
+  ?". لهذا تشبع sigmoid/tanh يبطئ التعلم العميق، وReLU يحافظ على التدرّج للمدخلات الموجبة."
+  :". This is why sigmoid/tanh saturation slows deep learning, while ReLU preserves gradients for positive inputs.");}
+/* ---------- CSV import / export ---------- */
+function csvParseToState(text){
+ var rows=C.parseCSV(text).filter(function(r){return r.some(function(c){return c.trim()!=="";});});
+ if(rows.length<6)throw new Error(lang==="ar"?"CSV قصير جداً: يلزم ترويسة + 5 صفوف على الأقل.":"CSV too short: need a header + at least 5 rows.");
+ var header=rows[0].map(function(h,i){return h.trim()||("col"+(i+1));});
+ var body=rows.slice(1);
+ /* if first row is all numeric, treat as data with generated header */
+ if(header.every(function(h){return h!==""&&isFinite(Number(h));})){
+  body=rows;header=rows[0].map(function(_,i){return "col"+(i+1);});}
+ var prevSel=$("csvLabelCol"),prevVal=prevSel.value,
+     prevHeader=S.csvHeader&&S.csvHeader.join("\u0001")===header.join("\u0001");
+ S.csvRows=body;S.csvHeader=header;
+ var sel=$("csvLabelCol");sel.innerHTML="";
+ header.forEach(function(h,i){var o=document.createElement("option");o.value=i;o.textContent=h;sel.appendChild(o);});
+ sel.value=(prevHeader&&prevVal!==""&&+prevVal<header.length)?prevVal:header.length-1;
+ csvPreviewOnly();
+ return{header:header,body:body};}
+function csvPreviewOnly(){
+ if(!S.csvRows||!S.csvHeader)return;
+ var header=S.csvHeader,body=S.csvRows;
+ var html="<table><tr>"+header.map(function(h){return "<th>"+esc(h)+"</th>";}).join("")+"</tr>";
+ body.slice(0,8).forEach(function(r){html+="<tr>"+header.map(function(_,i){
+  return "<td>"+esc(r[i]===undefined?"":r[i])+"</td>";}).join("")+"</tr>";});
+ $("csvPreview").innerHTML=html+"</table><p class='note'>"+body.length+" "+
+  (lang==="ar"?"صفاً · ":"rows · ")+header.length+(lang==="ar"?" عموداً":" columns")+"</p>";}
+function csvApply(){
+ if(!S.csvRows)throw new Error(lang==="ar"?"حمّل CSV أولاً (ملف أو لصق).":"Load a CSV first (file or paste).");
+ var labelIdx=+$("csvLabelCol").value,header=S.csvHeader;
+ var featIdx=header.map(function(_,i){return i;}).filter(function(i){return i!==labelIdx;});
+ if(!featIdx.length)throw new Error(lang==="ar"?"يلزم عمود ميزة رقمي واحد على الأقل غير عمود التصنيف.":"Need at least one numeric feature column besides the label.");
+ if(S.csvRows.length>20000)throw new Error(lang==="ar"?"CSV كبير جداً ("+S.csvRows.length+" صفاً) — الحد 20000 صف لمتصفح سلس.":"CSV too large ("+S.csvRows.length+" rows) — limit 20000 rows for a smooth browser.");
+ if(featIdx.length>50)throw new Error(lang==="ar"?"ميزات كثيرة جداً ("+featIdx.length+") — الحد 50.":"Too many features ("+featIdx.length+") — limit 50.");
+ var labelMap=Object.create(null),classNames=[],data=[],bad=0;
+ S.csvRows.forEach(function(r){
+  var x=[],ok=true;
+  featIdx.forEach(function(i){var raw=r[i];
+   if(raw===undefined||String(raw).trim()===""){ok=false;x.push(NaN);return;}
+   var v=Number(raw);if(!isFinite(v))ok=false;x.push(v);});
+  var lab=String(r[labelIdx]===undefined?"":r[labelIdx]).trim();
+  if(!ok||lab===""){bad++;return;}
+  if(!(lab in labelMap)){labelMap[lab]=classNames.length;classNames.push(lab);}
+  data.push({x:x,y:labelMap[lab]});});
+ if(classNames.length<2)throw new Error(lang==="ar"?"عمود التصنيف فيه صنف واحد فقط — يلزم صنفان على الأقل.":"Label column has a single class — need at least two.");
+ if(classNames.length>10)throw new Error(lang==="ar"?"أصناف كثيرة جداً ("+classNames.length+") — الحد 10.":"Too many classes ("+classNames.length+") — limit 10.");
+ if(data.length<10)throw new Error(lang==="ar"?"صفوف صالحة قليلة جداً ("+data.length+") — يلزم 10 على الأقل.":"Too few valid rows ("+data.length+") — need at least 10.");
+ var sp=C.splitData(data,0.8,C.mulberry32(31337));
+ S.csvData={train:sp.train,test:sp.test,classes:classNames.length,classNames:classNames,
+  featureNames:featIdx.map(function(i){return header[i];}),all:data,badRows:bad,
+  syntheticExample:!!S.csvExamplePending};
+ S.csvExamplePending=false;
+ $("dsSel").value="csv";
+ if(!rebuildAll(lang==="ar"?"CSV مستورد":"imported CSV"))
+  throw new Error(lang==="ar"?"حُمّل CSV لكن بناء الشبكة فشل (راجع المعمارية) — البيانات والشبكة السابقتان كما هما.":"CSV loaded but network build failed (check architecture) — previous data and network unchanged.");
+ $("csvStatus").innerHTML="<span class='ok'>"+(S.csvData.syntheticExample
+   ?(lang==="ar"?"حُمّل المثال الاصطناعي المولّد (موسوم اصطناعياً): ":"Generated synthetic example loaded (labelled synthetic): ")
+   :(lang==="ar"?"استُوردت بياناتك الحقيقية: ":"Your real data imported: "))+
+  data.length+(lang==="ar"?" صفاً صالحاً، ":" valid rows, ")+featIdx.length+(lang==="ar"?" ميزة، ":" features, ")+
+  classNames.length+(lang==="ar"?" أصناف ("+classNames.map(esc).join("، ")+")":" classes ("+classNames.map(esc).join(", ")+")")+
+  (bad?(" · "+bad+(lang==="ar"?" صفاً مرفوضاً لقيم غير رقمية":" rows rejected for non-numeric values")):"")+"</span>";
+ log((lang==="ar"?"استيراد CSV حقيقي: ":"Real CSV import: ")+data.length+" rows · "+classNames.length+" classes");}
+function csvCell(v){var t=String(v);
+ if(typeof v==="string"&&/^\s*[=+@\t\r-]/.test(t)&&!/^\s*-?\d+(\.\d+)?([eE][+-]?\d+)?\s*$/.test(t))
+  t="'"+t; /* spreadsheet formula-injection guard (real negative numbers untouched) */
+ if(/[",\n\r]/.test(t))t='"'+t.replace(/"/g,'""')+'"';
+ return t;}
+function csvJoin(cells){return cells.map(csvCell).join(",");}
+function weightsFinite(){var ok=true;
+ S.net.W.forEach(function(W){W.forEach(function(r){r.forEach(function(v){if(!isFinite(v))ok=false;});});});
+ S.net.b.forEach(function(b){b.forEach(function(v){if(!isFinite(v))ok=false;});});
+ return ok;}
+function download(name,content,type){
+ var blob=new Blob([content],{type:type||"text/plain;charset=utf-8"});
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+ log(t("downloaded")+" "+name);}
+function exportWeights(){
+ if(!weightsFinite())log(lang==="ar"?"⚠️ تنبيه: الأوزان فيها قيم غير منتهية (تباعد) — الملف سيحمل null مكانها.":"⚠️ Warning: weights contain non-finite values (diverged) — the file will hold null there.");
+ download("lab04-weights.json",JSON.stringify({lab:"LAB 04 AI Neural Network Visual Lab",
+  developer:"Developer Mortada / المطور مرتضى",architecture:S.net.sizes,activation:S.net.actName,
+  featureNames:S.featureNames,classNames:S.classNames,source:S.source,epoch:S.epoch,
+  normalisation:S.stats,syntheticData:S.source.indexOf("synthetic")===0,
+  settingsAtBuild:S.settingsSnapshot,weightsFinite:weightsFinite(),
+  W:S.net.W,b:S.net.b},null,2),"application/json");}
+function exportHistory(){
+ if(S.history.some(function(h){return!isFinite(h.loss)||!isFinite(h.testLoss);}))
+  log(lang==="ar"?"⚠️ تنبيه: سجل التدريب فيه قيم غير منتهية (تباعد) ستظهر كما هي في CSV.":"⚠️ Warning: training history contains non-finite values (diverged); they will appear as-is in the CSV.");
+ var csv="epoch,train_loss,train_acc,test_loss,test_acc,grad_norm_last_batch,source\n"+S.history.map(function(h){
+  return csvJoin([h.epoch,h.loss,h.acc,h.testLoss,h.testAcc,h.grad===null?"":h.grad,S.source]);}).join("\n");
+ download("lab04-training-history.csv","\uFEFF"+csv,"text/csv;charset=utf-8");}
+function exportPreds(){
+ if(!weightsFinite())log(lang==="ar"?"⚠️ تنبيه: الأوزان متباعدة — تنبؤات CSV قد تحمل ثقة NaN.":"⚠️ Warning: weights have diverged — prediction CSV may contain NaN confidence.");
+ var rows=[csvJoin(["split"].concat(S.featureNames,["actual","predicted","confidence","source"]))];
+ [["train",S.rawTrain,S.train],["test",S.rawTest,S.test]].forEach(function(part){
+  part[1].forEach(function(p,i){var probs=S.net.predict(part[2][i].x),c=0;
+   for(var j=1;j<probs.length;j++)if(probs[j]>probs[c])c=j;
+   rows.push(csvJoin([part[0]].concat(p.x,[S.classNames[p.y],S.classNames[c],probs[c].toFixed(6),S.source])));});});
+ download("lab04-predictions.csv","\uFEFF"+rows.join("\n"),"text/csv;charset=utf-8");}
+function exportData(){
+ var rows=[csvJoin(S.featureNames.concat(["label","split","source"]))];
+ S.rawTrain.forEach(function(p){rows.push(csvJoin(p.x.concat([S.classNames[p.y],"train",S.source])));});
+ S.rawTest.forEach(function(p){rows.push(csvJoin(p.x.concat([S.classNames[p.y],"test",S.source])));});
+ download("lab04-dataset.csv","\uFEFF"+rows.join("\n"),"text/csv;charset=utf-8");}
+function exportReport(){
+ var h=S.history[S.history.length-1]||{};
+ download("lab04-session-report.json",JSON.stringify({lab:"LAB 04 AI Neural Network Visual Lab",
+  platform:"MURTAZA ENGINEERING & TECHNOLOGY LABS",developer:"Developer Mortada / المطور مرتضى",
+  exportedAt:new Date().toISOString(),source:S.source,
+  syntheticData:S.source.indexOf("synthetic")===0,
+  architecture:S.net.sizes,activation:S.net.actName,parameters:S.net.paramCount(),
+  epoch:S.epoch,trainSamples:S.rawTrain.length,testSamples:S.rawTest.length,
+  trainLoss:h.loss,trainAcc:h.acc,testLoss:h.testLoss,testAcc:h.testAcc,
+  settingsAtBuild:S.settingsSnapshot,weightsFinite:weightsFinite()},null,2),"application/json");}
+/* ---------- theory ---------- */
+function theoryHTML(){
+ var eqs=[
+  ["Forward — الانتشار الأمامي","z⁽ˡ⁾ = W⁽ˡ⁾ a⁽ˡ⁻¹⁾ + b⁽ˡ⁾ ,   a⁽ˡ⁾ = f(z⁽ˡ⁾) ⊙ m/(1−p)  (dropout, training only) ,   ŷ = softmax(z⁽ᴸ⁾)"],
+  ["Loss — خسارة الإنتروبيا المتقاطعة","L = − (1/m) Σᵢ log ŷᵢ, yᵢ  +  (λ/2) Σ ‖W‖²"],
+  ["Backprop — الانتشار الخلفي","δ⁽ᴸ⁾ = ŷ − y ,   δ⁽ˡ⁾ = (W⁽ˡ⁺¹⁾ᵀ δ⁽ˡ⁺¹⁾) ⊙ f′(z⁽ˡ⁾) ⊙ m/(1−p) ,   ∂L/∂W⁽ˡ⁾ = (1/m)Σ δ⁽ˡ⁾a⁽ˡ⁻¹⁾ᵀ + λW⁽ˡ⁾"],
+  ["Gradient descent + momentum — النزول التدرّجي والزخم","v ← μ v − η ∇L(θ) ,   θ ← θ + v"],
+  ["Ridge regression — انحدار ريدج","θ = (XᵀX + λn·diag(0,1,…,1))⁻¹ Xᵀy  (intercept unpenalised) ,   R² = 1 − SS_res/SS_tot"],
+  ["CART split — تقسيم شجرة القرار","Gini = 1 − Σ p_c² ,   H = −Σ p_c log₂ p_c ,   split = argmin weighted impurity"],
+  ["K-means — التجميع","J = Σᵢ ‖xᵢ − μ_{c(i)}‖²  (inertia) ,   μ_k = mean of assigned points"]];
+ var html=eqs.map(function(e){return "<h3>"+e[0]+"</h3><div class='eq'>"+e[1]+"</div>";}).join("");
+ var limits=lang==="ar"?[
+  "الشبكة MLP صغيرة تعمل في المتصفح: مناسبة للتعليم والتجريب على بيانات صغيرة/متوسطة، لا للبيانات الضخمة أو الصور الخام.",
+  "تصنيف الصور بملامح لونية فقط — ليس CNN مدرّباً ولا يفهم الشكل أو المحتوى؛ حدوده معلنة في تبويبه.",
+  "العيّنات الاصطناعية (moons/XOR/…) مولّدة رياضياً للتعليم وموسومة دائماً؛ أي نتيجة عليها لا تعمّم على بيانات حقيقية.",
+  "Dropout هنا inverted dropout أثناء التدريب فقط؛ التقييم حتمي بلا إسقاط.",
+  "لا ضبط تلقائي للمعاملات الفائقة ولا تحقق متقاطع للشبكة (تقسيم واحد 80/20) — جرّب بذوراً مختلفة قبل الاستنتاج.",
+  "معامل سيلويت K-means يُحسب عند n≤400 فقط (تعقيد O(n²)) ويُعلن ذلك في الواجهة.",
+  "تقسيم تبويب الملاءمة 75/25 والشبكة 80/20، وكلاهما عشوائي غير طبقي — صنف نادر قد يغيب عن الاختبار.",
+  "شجرة القرار تبحث حتى 40 عتبة مرشحة لكل ميزة وبلا تقليم (pruning)؛ وCART الجشعة قد ترفض أول تقسيم في XOR الدقيقة المتوازنة.",
+  "تصنيف الصور لصنفين فقط، وتُصغّر كل صورة إلى 48×48 دون حفظ نسبة الأبعاد، ودقة Leave-one-out بعينات قليلة شديدة التذبذب.",
+  "أسئلة صابونة العامة تُرسل مع سجل المحادثة إلى خدمة صابونة للإجابة؛ بيانات المختبر والصور وCSV لا تُرسل."]:
+  ["The MLP is small and runs in-browser: suited to teaching and small/medium data, not big data or raw images.",
+  "Image classification uses colour features only — not a trained CNN, no shape/content understanding; limits declared in its tab.",
+  "Synthetic samples (moons/XOR/…) are mathematically generated for teaching and always labelled; results on them do not generalise to real data.",
+  "Dropout here is inverted dropout during training only; evaluation is deterministic with no dropping.",
+  "No automatic hyperparameter tuning and no cross-validation for the network (single 80/20 split) — try different seeds before concluding.",
+  "K-means silhouette is computed only for n≤400 (O(n²) cost) and the UI says so.",
+  "The fit tab splits 75/25 and the network 80/20, both random and non-stratified — a rare class may be absent from test.",
+  "The decision tree searches up to 40 candidate thresholds per feature with no pruning; greedy CART may refuse the first split on exact balanced XOR.",
+  "Image classification is two-class only, every image is resized to 48×48 without preserving aspect ratio, and leave-one-out accuracy on few samples is very noisy.",
+  "Sabouna general questions are sent with the chat history to the Sabouna service for answering; lab data, images and CSV are never sent."];
+ $("theoryBox").innerHTML=html;
+ $("limitsBox").innerHTML="<ul>"+limits.map(function(l){return "<li>"+l+"</li>";}).join("")+"</ul>";}
+
+/* ---------- i18n ---------- */
+function fillOptions(){
+ var ds=$("dsSel");ds.options[0].textContent=t("dsMoons");ds.options[1].textContent=t("dsXor");
+ ds.options[2].textContent=t("dsCircles");ds.options[3].textContent=t("dsBlobs");
+ ds.options[4].textContent=t("dsSpiral");ds.options[5].textContent=t("dsCsv");
+ $("batchSel").options[4].textContent=t("fullBatch");
+ $("treeCrit").options[1].textContent=t("entropy");
+ $("kmInit").options[1].textContent=t("randomInit");
+ $("kmSrc").options[0].textContent=t("kmBlobs");$("kmSrc").options[1].textContent=t("kmCurrent");
+ var rf=$("regFnSel");rf.options[0].textContent=t("regSin");rf.options[1].textContent=t("regQuad");
+ rf.options[2].textContent=t("regLin");rf.options[3].textContent=t("regExp");}
+function applyLang(){
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ document.title=lang==="ar"?"LAB 04 — مختبر الشبكات العصبية البصري | AI Neural Network Visual Lab — المطور مرتضى"
+  :"LAB 04 — AI Neural Network Visual Lab | مختبر الشبكات العصبية البصري — Developer Mortada";
+ document.querySelectorAll("[data-i]").forEach(function(el){el.textContent=t(el.getAttribute("data-i"));});
+ $("synthBanner").innerHTML=t("synth");
+ $("imgBanner").innerHTML=t("imgBanner");
+ $("langBtn").textContent=lang==="ar"?"English":"العربية";
+ $("qin").placeholder=t("askPh");
+ if(!S.training)$("trainBtn").textContent=t("trainBtn");else $("trainBtn").textContent=t("pauseBtn");
+ fillOptions();theoryHTML();renderQuick();
+ if(S.net)refreshAll();
+ actDraw();
+ if(REG.xs.length)regFit();
+ if(KM.points.length)kmDraw(KM.counts.length?{counts:KM.counts}:null);
+ imgRender();
+ if(S.lastFit)finishFit(S.lastFit,+$("fitEpochs").value);
+ if(S.csvRows)csvPreviewOnly();
+ if(S.train.length)treeRun();
+ if(!S.lastFit)$("fitHint").textContent=lang==="ar"?"اضغط «شغّل المقارنة الحقيقية» لتدريب الشبكات الأربع فعلياً على عيّنة اصطناعية موسومة.":"Press “Run the real comparison” to really train the four networks on a labelled synthetic sample.";}
+/* ---------- Sabouna AI ---------- */
+var chatHistory=[];
+function addMsg(text,who){var d=document.createElement("div");d.className="msg "+who;
+ d.textContent=text;$("msgs").appendChild(d);$("msgs").scrollTop=$("msgs").scrollHeight;return d;}
+function quickQuestions(){return lang==="ar"
+ ?["ما هذا المختبر؟","كيف أدرّب الشبكة؟","ما حالة التدريب الآن؟","ما الفرق بين فرط ونقص الملاءمة؟","كيف أستورد بياناتي؟","ما حدود تصنيف الصور؟"]
+ :["What is this lab?","How do I train the network?","What is the training state now?","Overfitting vs underfitting?","How do I import my data?","Image classification limits?"];}
+function renderQuick(){$("quick").innerHTML="";
+ quickQuestions().forEach(function(q){var b=document.createElement("button");b.type="button";
+  b.textContent=q;b.onclick=function(){$("qin").value=q;askSabouna(q);};$("quick").appendChild(b);});}
+function localAnswer(q){
+ var s=q.toLowerCase(),h=S.history[S.history.length-1]||{};
+ function has(){for(var i=0;i<arguments.length;i++)if(s.indexOf(arguments[i])>-1)return true;return false;}
+ if(has("حالة التدريب","training state","خسارة التدريب","training loss","دقة التدريب","دقة الاختبار","training accuracy","test accuracy","كم حقبة","which epoch","epoch الآن","current epoch"))
+  return lang==="ar"
+   ?"من بيانات جلستك الحية: المعمارية "+S.net.sizes.join("→")+" ("+S.net.paramCount()+" بارامتر)، الحقبة "+S.epoch+
+    "، خسارة التدريب "+fmt(h.loss,4)+"، دقة التدريب "+pct(h.acc)+"، دقة الاختبار "+pct(h.testAcc)+
+    "، المصدر "+S.source+" ("+(S.rawTrain.length+S.rawTest.length)+" عيّنة)."
+   :"From your live session: architecture "+S.net.sizes.join("→")+" ("+S.net.paramCount()+" parameters), epoch "+S.epoch+
+    ", train loss "+fmt(h.loss,4)+", train accuracy "+pct(h.acc)+", test accuracy "+pct(h.testAcc)+
+    ", source "+S.source+" ("+(S.rawTrain.length+S.rawTest.length)+" samples).";
+ if(has("فرط","overfit","underfit","نقص الملاءمة","ملاءمة"))
+  return lang==="ar"
+   ?"فرط الملاءمة: النموذج يحفظ ضوضاء التدريب فتنخفض خسارة التدريب وترتفع خسارة الاختبار. نقص الملاءمة: النموذج أبسط من اللازم فالخسارتان مرتفعتان. جرّب تبويب «فرط/نقص الملاءمة»: أربع شبكات تُدرّب فعلياً على نفس العيّنة، والكبيرة المنظّمة بنفس تهيئة غير المنظّمة لمقارنة عادلة."
+   :"Overfitting: the model memorises training noise — train loss falls, test loss rises. Underfitting: the model is too simple — both losses stay high. Try the Over/Underfitting tab: four networks really train on the same sample, the regularised large one sharing the unregularised initialisation for a fair comparison.";
+ if(has("استورد","استيراد csv","import csv","import my data","بياناتي","my data","upload data"))
+  return lang==="ar"
+   ?"من تبويب «البيانات والتصدير»: ارفع ملف CSV أو الصقه، اختر عمود التصنيف، واضغط «حمّل ودرّب عليه». الأعمدة الرقمية تصبح ميزات، ويُقسّم 80/20 وتُطبّع الميزات — كل شيء محلي على جهازك."
+   :"In the Data & Export tab: upload or paste a CSV, choose the label column, press “Load & train on it”. Numeric columns become features, split 80/20 and normalised — all locally on your device.";
+ if(has("تصنيف الصور","صور الصنف","image classification","classify image","cnn","حدود تصنيف"))
+  return lang==="ar"
+   ?"تصنيف الصور هنا بملامح لونية حقيقية من بكسلات صورك (متوسط RGB/HSV وهيستوغرام ألوان وكثافة حواف) مع مصنّف صغير يُدرّب محلياً — ليس CNN مدرّباً ولا يفهم الشكل. ينجح عند اختلاف الألوان ويفشل عند تشابهها. صورك لا تغادر جهازك."
+   :"Image classification here uses real colour features from your images' pixels (mean RGB/HSV, colour histogram, edge density) with a small locally trained classifier — not a trained CNN and no shape understanding. It works when colours differ, fails when they match. Your images never leave your device.";
+ if(has("الانتشار الخلفي","انتشار خلفي","backprop","backpropagation","النزول التدرجي","gradient descent"))
+  return lang==="ar"
+   ?"الانتشار الخلفي يحسب تدرّج الخسارة لكل وزن بقاعدة السلسلة من المخرج إلى المدخل (δ للمخرج = ŷ−y مع softmax وCross-Entropy)، والنزول التدرّجي يحدّث الأوزان عكس التدرّج: θ ← θ − η∇L مع زخم اختياري. في هذا المختبر كلاهما منفّذ فعلياً وتدرّجاته متحقق منها عددياً — راقب منحنى الخسارة أثناء التدريب."
+   :"Backpropagation computes the loss gradient for every weight by the chain rule from output to input (output δ = ŷ−y with softmax + cross-entropy), and gradient descent updates weights against the gradient: θ ← θ − η∇L with optional momentum. Both are really implemented here with numerically verified gradients — watch the loss curve while training.";
+ if(has("تنشيط","activation","relu","sigmoid","tanh","softmax"))
+  return lang==="ar"
+   ?"تبويب «دوال التنشيط» يرسم sigmoid/tanh/ReLU/Leaky ReLU ومشتقاتها الحقيقية وجدول قيم عند x تختارها، مع تجربة تلاشي التدرّج. في الشبكة: tanh/ReLU غالباً أسرع تعلماً من sigmoid لأن مشتقتها أكبر."
+   :"The Activations tab plots sigmoid/tanh/ReLU/Leaky ReLU and their real derivatives with a value table at your x, plus a vanishing-gradient experiment. In the network, tanh/ReLU usually learn faster than sigmoid because their derivatives are larger.";
+ if(has("k-means","kmeans","تجميع","clustering"))
+  return lang==="ar"
+   ?"تبويب K-means: اختر K والتهيئة (k-means++ أذكى من العشوائية)، ثم خطوة Lloyd واحدة أو حتى التقارب. القصور الذاتي يجب أن ينخفض كل تكرار — راقبه في الرسم."
+   :"K-means tab: choose K and initialisation (k-means++ is smarter than random), then one Lloyd step or run to convergence. Inertia must decrease every iteration — watch the chart.";
+ if(has("شجرة قرار","شجرة القرار","أشجار القرار","decision tree"))
+  return lang==="ar"
+   ?"تبويب أشجار القرار يبني شجرة CART حقيقية على بيانات الشبكة الحالية بمعيار Gini أو Entropy. عمق أكبر = دقة تدريب أعلى وفرط ملاءمة محتمل — قارن دقة الاختبار."
+   :"The Decision Trees tab builds a real CART tree on the current dataset with Gini or Entropy. Deeper = higher train accuracy and possible overfitting — compare test accuracy.";
+ if(has("انحدار","regression","ridge regression"))
+  return lang==="ar"
+   ?"تبويب الانحدار يلائم كثير حدود بتنظيم Ridge بحل المعادلات الطبيعية فعلياً، مع R²/RMSE على اختبار منفصل. درجة عالية مع عيّنات قليلة وضوضاء = فرط ملاءمة يظهر في R² الاختبار (صغّر عدد النقاط لتراه بوضوح)."
+   :"The Regression tab fits a Ridge-regularised polynomial by really solving the normal equations, with R²/RMSE on a held-out test. High degree with few points and noise = overfitting visible in test R² (reduce the point count to see it clearly).";
+ if(has("صدّر","اصدر","تصدير","export","download results","نزّل النتائج"))
+  return lang==="ar"
+   ?"من تبويب «البيانات والتصدير» تنزّل: الأوزان JSON، سجل التدريب CSV، التنبؤات CSV، البيانات CSV، وتقرير جلسة JSON — كلها من حالتك الحقيقية الحالية."
+   :"From Data & Export you can download: weights JSON, training history CSV, predictions CSV, dataset CSV, and a session report JSON — all from your current real state.";
+ if(has("كيف أدرّب","كيف ادرب","how do i train","درّب الشبكة","train the network","كيف أستخدم المختبر","how do i use this lab","how to use the lab"))
+  return lang==="ar"
+   ?"اختر مجموعة البيانات (أو استورد CSV)، عدّل الطبقات المخفية مثل 8,6، اضبط معدل التعلم والزخم وحجم الدفعة، ثم «درّب» وراقب لوحة التحكم وحدّ القرار. جرّب XOR بطبقة 2 لترى حدود السعة، وmoons بـ8,6 لترى التعلم السريع."
+   :"Pick a dataset (or import CSV), set hidden layers like 8,6, tune learning rate/momentum/batch, then press Train and watch the dashboard and decision boundary. Try XOR with [2] to see capacity limits, moons with [8,6] for fast learning.";
+ if(has("ما هذا المختبر","ما هذا المشروع","what is this lab","about this lab","عن هذا المختبر","عن المشروع"))
+  return lang==="ar"
+   ?"هذا LAB 04 — مختبر الشبكات العصبية البصري ضمن MURTAZA ENGINEERING & TECHNOLOGY LABS من المطور مرتضى (Developer Mortada): شبكة عصبية تُدرّب فعلياً في متصفحك بانتشار خلفي حقيقي، مع انحدار وأشجار قرار وK-means واستيراد CSV وتصنيف صور لوني ومقارنة ملاءمة وتنشيط — بالعربي والإنجليزي، والعيّنات الاصطناعية موسومة بصدق."
+   :"This is LAB 04 — AI Neural Network Visual Lab in MURTAZA ENGINEERING & TECHNOLOGY LABS by Developer Mortada (المطور مرتضى): a neural network really trained in your browser with true backpropagation, plus regression, decision trees, K-means, CSV import, colour-feature image classification, fit and activation comparisons — Arabic and English, synthetic samples honestly labelled.";
+ if(has("من صنع","من طور","who made","who developed","من المطور","اسمك","your name","who are you"))
+  return lang==="ar"?"طوّر هذا المختبر المطور مرتضى (Developer Mortada) ضمن MURTAZA ENGINEERING & TECHNOLOGY LABS. وأنا صابونة AI، مساعدك داخل المختبر."
+   :"This lab was developed by Developer Mortada (المطور مرتضى) in MURTAZA ENGINEERING & TECHNOLOGY LABS. I am Sabouna AI, your assistant inside the lab.";
+ if(has("تواصل المطور","contact the developer","انستغرام المطور","instagram @hd34","رقم هاتف المطور","developer phone"))
+  return lang==="ar"?"تواصل المطور مرتضى: إنستغرام @hd34 (instagram.com/hd34)، هاتف ‎+17633422732‎ و‎+447576061496‎ — الروابط في تذييل الصفحة."
+   :"Developer Mortada contact: Instagram @hd34 (instagram.com/hd34), phone +17633422732 and +447576061496 — links in the page footer.";
+ return null;}
+function askSabouna(q){
+ q=(q||"").trim();if(!q)return;
+ addMsg(q,"me");$("qin").value="";
+ var local=localAnswer(q);
+ if(local){addMsg(local,"bot");chatHistory.push({role:"user",content:q},{role:"assistant",content:local});
+  chatHistory=chatHistory.slice(-10);return;}
+ var wait=addMsg(t("thinking"),"bot");
+ var ctrl=("AbortController" in window)?new AbortController():null;
+ var timer=ctrl?setTimeout(function(){ctrl.abort();},25000):null;
+ fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{
+  method:"POST",headers:{"Content-Type":"application/json"},
+  signal:ctrl?ctrl.signal:undefined,
+  body:JSON.stringify({message:q,project:"LAB 04 AI Neural Network Visual Lab (lab-ai-neural-network)",
+   lang:lang,history:chatHistory.slice(-10)})})
+ .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j};});})
+ .then(function(res){
+  if(timer)clearTimeout(timer);
+  wait.textContent=(res.ok&&res.j&&res.j.reply)?res.j.reply:t("unavailable");
+  if(res.ok&&res.j&&res.j.reply){chatHistory.push({role:"user",content:q},{role:"assistant",content:res.j.reply});
+   chatHistory=chatHistory.slice(-10);}})
+ .catch(function(){if(timer)clearTimeout(timer);wait.textContent=t("unavailable");});}
+/* eyes follow pointer/touch */
+(function(){
+ var eyes=document.querySelectorAll("#fab .eye i");
+ function move(cx,cy){eyes.forEach(function(pupil){
+  var r=pupil.parentElement.getBoundingClientRect();
+  var dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2);
+  var d=Math.max(1,Math.hypot(dx,dy)),m=Math.min(3.2,d/40);
+  pupil.style.transform="translate("+(dx/d*m)+"px,"+(dy/d*m)+"px)";});}
+ document.addEventListener("pointermove",function(e){move(e.clientX,e.clientY);},{passive:true});
+ document.addEventListener("touchmove",function(e){if(e.touches[0])move(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+ document.addEventListener("pointerdown",function(e){move(e.clientX,e.clientY);},{passive:true});
+})();
+/* ---------- events ---------- */
+function bindRange(id,outId,dec,after){var el=$(id);
+ function upd(){$(outId).textContent=Number(el.value).toFixed(dec);if(after)after();}
+ el.addEventListener("input",upd);upd();}
+$("tabs").addEventListener("click",function(e){
+ var b=e.target.closest("button[data-tab]");if(!b)return;
+ document.querySelectorAll("#tabs button").forEach(function(x){x.classList.toggle("on",x===b);});
+ document.querySelectorAll(".tabpage").forEach(function(p){
+  p.classList.toggle("on",p.id==="page-"+b.getAttribute("data-tab"));});
+ var tab=b.getAttribute("data-tab");
+ if(tab==="tree")treeRun();if(tab==="act")actDraw();if(tab==="km"&&!KM.points.length)kmReset();});
+$("langBtn").onclick=function(){lang=lang==="ar"?"en":"ar";applyLang();
+ log(lang==="ar"?"بُدّلت اللغة إلى العربية (RTL)":"Language switched to English (LTR)");};
+$("trainBtn").onclick=startTraining;
+$("stepBtn").onclick=function(){stopTraining();trainEpoch();refreshAll();checkDivergence();
+ log((lang==="ar"?"حقبة واحدة: ":"One epoch: ")+S.epoch+" · loss="+fmt(S.history[S.history.length-1].loss,4));};
+$("resetBtn").onclick=function(){stopTraining();if(buildNet()){recordHistory();refreshAll();
+ log(lang==="ar"?"أُعيدت تهيئة الأوزان عشوائياً بنفس البذرة":"Weights re-initialised with the same seed");}};
+$("newDataBtn").onclick=function(){$("seedIn").value=(+$("seedIn").value||0)+1;rebuildAll(
+ lang==="ar"?"بذرة جديدة":"new seed");};
+["dsSel","actSel","batchSel"].forEach(function(id){$(id).addEventListener("change",function(){
+ if(id==="batchSel"){log((lang==="ar"?"حجم الدفعة: ":"Batch size: ")+($("batchSel").value==="0"?t("fullBatch"):$("batchSel").value));return;}
+ rebuildAll();});});
+$("archIn").addEventListener("change",function(){stopTraining();
+ if(buildNet()){recordHistory();refreshAll();
+  log((lang==="ar"?"معمارية جديدة: ":"New architecture: ")+S.net.sizes.join("→"));}});
+$("seedIn").addEventListener("change",function(){rebuildAll();});
+bindRange("nRange","nOut",0);bindRange("noiseRange","noiseOut",2);
+bindRange("lrRange","lrOut",2);bindRange("momRange","momOut",2);
+bindRange("l2Range","l2Out",3);bindRange("dropRange","dropOut",2);
+["nRange","noiseRange"].forEach(function(id){$(id).addEventListener("change",function(){
+ if(settings().ds!=="csv")rebuildAll();});});
+bindRange("pxRange","pxOut",2,function(){if(S.net)drawNetViz();});
+bindRange("pyRange","pyOut",2,function(){if(S.net)drawNetViz();});
+bindRange("regDeg","regDegOut",0);bindRange("regNoise","regNoiseOut",2);
+bindRange("regN","regNOut",0);bindRange("regLam","regLamOut",3);
+$("regBtn").onclick=function(){
+ if(REG.source.indexOf("csv")===0){regFit(); /* keep loaded CSV data, just refit */}
+ else{regGenerate();regFit();}};
+$("regCsvBtn").onclick=function(){
+ if(!S.csvRows||!S.csvHeader){log(lang==="ar"?"لا CSV محمّل بعد — حمّله من تبويب البيانات أولاً (يكفي التحميل، لا يلزم أن يكون تصنيفاً).":"No CSV loaded yet — load one in the Data tab first (loading is enough; it need not be classification data).");return;}
+ var numericCols=[];
+ S.csvHeader.forEach(function(h,i){
+  var ok=0,tot=0;
+  S.csvRows.forEach(function(r){if(r[i]!==undefined&&String(r[i]).trim()!==""){tot++;if(isFinite(Number(r[i])))ok++;}});
+  if(tot>=10&&ok===tot)numericCols.push(i);});
+ if(numericCols.length<2){log(lang==="ar"?"يلزم عمودان رقميان كاملان على الأقل (x وy) في CSV المحمّل.":"Need at least two fully numeric columns (x and y) in the loaded CSV.");return;}
+ REG.xs=[];REG.ys=[];
+ S.csvRows.forEach(function(r){
+  var a=r[numericCols[0]],b=r[numericCols[1]];
+  if(a===undefined||b===undefined||String(a).trim()===""||String(b).trim()==="")return;
+  if(isFinite(Number(a))&&isFinite(Number(b))){REG.xs.push(Number(a));REG.ys.push(Number(b));}});
+ REG.source="csv:user-imported ("+S.csvHeader[numericCols[0]]+" → "+S.csvHeader[numericCols[1]]+")";
+ regFit();};
+$("regFnSel").addEventListener("change",function(){REG.source="synthetic";regGenerate();regFit();});
+["regDeg","regLam"].forEach(function(id){$(id).addEventListener("change",function(){
+ if(REG.xs.length)regFit();});});
+bindRange("treeDepth","treeDepthOut",0);bindRange("treeMin","treeMinOut",0);
+$("treeBtn").onclick=treeRun;
+$("treeCrit").addEventListener("change",treeRun);
+bindRange("kmK","kmKOut",0);
+$("kmStepBtn").onclick=function(){var s=kmStep();
+ log((lang==="ar"?"K-means تكرار ":"K-means iter ")+KM.iter+" · inertia="+fmt(s.inertia,2));};
+$("kmRunBtn").onclick=function(){var s,guard=0;
+ do{s=kmStep();guard++;}while(s.moved>1e-6&&guard<100);
+ log(s.moved<=1e-6
+  ?(lang==="ar"?"تقارب K-means بعد ":"K-means converged after ")+KM.iter+(lang==="ar"?" تكراراً · inertia=":" iterations · inertia=")+fmt(s.inertia,2)
+  :(lang==="ar"?"توقف K-means عند حد 100 تكرار دون تقارب كامل · inertia=":"K-means stopped at the 100-iteration guard without full convergence · inertia=")+fmt(s.inertia,2));};
+$("kmResetBtn").onclick=kmReset;
+$("kmSrc").addEventListener("change",kmReset);$("kmInit").addEventListener("change",kmReset);
+$("kmK").addEventListener("change",kmReset);
+$("imgFilesA").addEventListener("change",function(e){imgAddFiles(e.target.files,0);});
+$("imgFilesB").addEventListener("change",function(e){imgAddFiles(e.target.files,1);});
+$("imgTest").addEventListener("change",function(e){
+ var file=e.target.files[0];if(!file)return;
+ if(!IMG.model){$("imgStatus").innerHTML="<span class='bad'>"+
+  (lang==="ar"?"درّب المصنّف أولاً ثم ارفع صورة الاختبار.":"Train the classifier first, then upload a test image.")+"</span>";return;}
+ var url=URL.createObjectURL(file),img=new Image();
+ img.onload=function(){var f=imgFeatures(img);
+  var xn=f.map(function(v,j){return(v-IMG.stats.mean[j])/IMG.stats.std[j];});
+  var p=IMG.model.predict(xn),cls=p[1]>p[0]?1:0;
+  $("imgPred").textContent=IMG.names[cls]+" ("+pct(p[cls])+")";
+  $("imgStatus").innerHTML="<span class='ok'>"+esc(file.name)+" → <b>"+esc(IMG.names[cls])+"</b> · "+
+   IMG.names.map(function(n,i){return esc(n)+": "+pct(p[i]);}).join(" · ")+"</span>";
+  log((lang==="ar"?"تصنيف صورة اختبار: ":"Test image classified: ")+IMG.names[cls]+" "+pct(p[cls]));};
+ img.onerror=function(){$("imgStatus").innerHTML="<span class='bad'>"+
+  (lang==="ar"?"تعذّر قراءة صورة الاختبار — جرّب ملف صورة صالحاً.":"Could not read the test image — try a valid image file.")+"</span>";};
+ img.src=url;});
+$("imgSynthBtn").onclick=imgSynthetic;
+$("imgTrainBtn").onclick=imgTrain;
+$("imgClearBtn").onclick=function(){
+ IMG.items.forEach(function(it){if(it.url&&it.url.indexOf("blob:")===0)URL.revokeObjectURL(it.url);});
+ IMG.items=[];IMG.model=null;imgRender();
+ $("imgFilesA").value="";$("imgFilesB").value="";$("imgTest").value="";
+ $("imgAcc").textContent="—";$("imgPred").textContent="—";$("imgStatus").textContent="";};
+["imgNameA","imgNameB"].forEach(function(id){$(id).addEventListener("change",function(){
+ IMG.names=[$("imgNameA").value||"A",$("imgNameB").value||"B"];imgInvalidate();imgRender();});});
+bindRange("fitNoise","fitNoiseOut",2);bindRange("fitN","fitNOut",0);
+bindRange("fitL2","fitL2Out",3);bindRange("fitDrop","fitDropOut",2);bindRange("fitEpochs","fitEpOut",0);
+$("fitBtn").onclick=function(){$("fitBtn").disabled=true;
+ setTimeout(function(){try{fitRun();}catch(e){$("fitBtn").disabled=false;throw e;}},30);};
+bindRange("actX","actXOut",2,function(){actDraw();});
+bindRange("actLayers","actLayersOut",0,function(){actDraw();});
+$("csvFile").addEventListener("change",function(e){
+ var file=e.target.files[0];if(!file)return;
+ file.text().then(function(text){$("csvText").value=text;S.csvExamplePending=false;
+  try{csvParseToState(text);$("csvStatus").textContent=(lang==="ar"?"قُرئ الملف ":"File read: ")+file.name+
+   (lang==="ar"?" — اختر عمود التصنيف ثم اضغط «حمّل ودرّب عليه».":" — choose the label column, then press “Load & train on it”.");}
+  catch(err){$("csvStatus").innerHTML="<span class='bad'>"+esc(err.message)+"</span>";}
+ }).catch(function(){$("csvStatus").innerHTML="<span class='bad'>"+
+  (lang==="ar"?"تعذّرت قراءة الملف.":"Could not read the file.")+"</span>";});});
+$("csvLoadBtn").onclick=function(){
+ try{if($("csvText").value.trim()){csvParseToState($("csvText").value);
+   S.csvExamplePending=($("csvText").value===S.csvExampleText);}
+  else if(!S.csvRows)throw new Error(lang==="ar"?"الصق CSV أو ارفع ملفاً أولاً.":"Paste a CSV or upload a file first.");
+  csvApply();}
+ catch(err){$("csvStatus").innerHTML="<span class='bad'>"+esc(err.message)+"</span>";
+  log((lang==="ar"?"خطأ استيراد CSV: ":"CSV import error: ")+err.message);}};
+$("csvSampleBtn").onclick=function(){
+ var rng=C.mulberry32(17),rows=["height_cm,weight_kg,team"];
+ for(var i=0;i<40;i++){var a=i%2;
+  rows.push((a?178+C.gauss(rng)*6:162+C.gauss(rng)*6).toFixed(1)+","+
+   (a?82+C.gauss(rng)*8:58+C.gauss(rng)*7).toFixed(1)+","+(a?"tall":"short"));}
+ $("csvText").value=rows.join("\n");S.csvExamplePending=true;S.csvExampleText=$("csvText").value;
+ try{csvParseToState($("csvText").value);
+  $("csvStatus").textContent=lang==="ar"?"مثال تجريبي مولّد للتوضيح فقط — اضغط «حمّل ودرّب عليه» أو استبدله ببياناتك الحقيقية."
+   :"Generated example for demonstration only — press “Load & train on it” or replace with your real data.";}
+ catch(err){$("csvStatus").innerHTML="<span class='bad'>"+esc(err.message)+"</span>";}};
+$("expWeights").onclick=exportWeights;$("expHistory").onclick=exportHistory;
+$("expPreds").onclick=exportPreds;$("expData").onclick=exportData;$("expReport").onclick=exportReport;
+$("fab").onclick=function(){$("panel").classList.toggle("open");
+ if($("panel").classList.contains("open")&&!$("msgs").children.length)
+  addMsg(lang==="ar"?"أهلاً! أنا صابونة AI 🔴 اسألني عن المختبر أو حالة تدريبك الحية، أو أي سؤال عام."
+   :"Hi! I am Sabouna AI 🔴 Ask me about the lab or your live training state, or any general question.","bot");};
+$("panelClose").onclick=function(){$("panel").classList.remove("open");};
+$("ask").addEventListener("submit",function(e){e.preventDefault();askSabouna($("qin").value);});
+/* ---------- init ---------- */
+applyLang();
+rebuildAll(lang==="ar"?"تهيئة أولى":"initial setup");
+regGenerate();regFit();treeRun();kmReset();actDraw();
+log(lang==="ar"?"LAB 04 جاهز: درّب الشبكة من تبويب الشبكة العصبية أو استورد CSV حقيقياً."
+ :"LAB 04 ready: train the network in the Neural Network tab or import a real CSV.");
+})();
+</script>
+
+<script>
+/* ===== MORTADA ANIMATION SYSTEM v2 (MZ-ANIM-V2-ALL) — مشهد بطل حي + جسيمات أمامية ===== */
+(function(){
+"use strict";
+var THEME="atom",CAP="NEURAL CORE · REAL-TIME MOTION";
+var reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+var COL=["#34ffb2","#38e1ff","#8a7dff","#ff5ea8","#ffd166"];
+function mkScene(){
+  var host=document.querySelector("header.hero, .hero, header, nav")||document.querySelector(".wrap,main,.container")||document.body;
+  var d=document.createElement("div");d.className="mz-scene";d.setAttribute("aria-hidden","true");
+  d.innerHTML='<canvas></canvas><div class="mz-cap">'+CAP+'</div>';
+  if(host===document.body||host.classList.contains("wrap")||host.tagName==="MAIN"){host.insertBefore(d,host.firstChild);}
+  else if(host.parentNode){host.parentNode.insertBefore(d,host.nextSibling);}
+  return d.querySelector("canvas");
+}
+var cv=mkScene(),ctx=cv.getContext("2d"),W=0,H=0,t=0,raf=0,running=true;
+var pc=document.createElement("canvas");pc.className="mz-particles";pc.setAttribute("aria-hidden","true");
+document.body.appendChild(pc);var px=pc.getContext("2d"),parts=[];
+function resize(){
+  var r=(cv.parentNode||cv).getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+  W=Math.max(r.width,50);H=Math.max(r.height,50);
+  cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  pc.width=innerWidth;pc.height=innerHeight;
+  var n=Math.min(46,Math.max(20,Math.round(innerWidth/28)));parts=[];
+  for(var i=0;i<n;i++)parts.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,
+    r:1+Math.random()*2.2,s:.25+Math.random()*.7,c:COL[i%COL.length],p:Math.random()*6.28});
+}
+function glow(x,y,r,c){var g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();}
+function orbitScene(cx,cy,R){
+  glow(cx,cy,R*1.15,"rgba(56,225,255,.30)");
+  var g=ctx.createRadialGradient(cx-R*.35,cy-R*.4,R*.1,cx,cy,R);
+  g.addColorStop(0,"#7df3ff");g.addColorStop(.55,"#1d7fd6");g.addColorStop(1,"#062a5e");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.fill();
+  ctx.strokeStyle="rgba(190,245,255,.55)";ctx.lineWidth=1;
+  for(var i=-2;i<=2;i++){ctx.beginPath();ctx.ellipse(cx,cy,R*Math.abs(Math.cos(t*.5+i*.63))+.01,R,0,0,6.283);ctx.stroke();
+    ctx.beginPath();ctx.ellipse(cx,cy+i*R*.36,R*Math.cos(i*.36),R*.16,0,0,6.283);ctx.stroke();}
+  for(var k=0;k<4;k++){var rx=R*(1.45+k*.34),ry=rx*.42,tilt=-.42+k*.2;
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(tilt);
+    ctx.strokeStyle=COL[k];ctx.globalAlpha=.75;ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,6.283);ctx.stroke();ctx.globalAlpha=1;
+    for(var s=0;s<3;s++){var a=t*(.55-k*.08)+s*2.09+k,sx=Math.cos(a)*rx,sy=Math.sin(a)*ry;
+      ctx.strokeStyle=COL[k];ctx.setLineDash([4,7]);ctx.lineDashOffset=-t*36;ctx.globalAlpha=.65;
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(sx,sy);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+      glow(sx,sy,17,COL[k]);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(sx,sy,3.4,0,6.283);ctx.fill();}
+    ctx.restore();}
+  var pr=(t*46)%(R*1.9);ctx.strokeStyle="rgba(52,255,178,"+(0.75*(1-pr/(R*1.9)))+")";ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(cx,cy,R+pr,0,6.283);ctx.stroke();
+}
+function networkScene(cx,cy,R){
+  var N=11,nodes=[];
+  for(var i=0;i<N;i++){var a=t*.22+i*(6.283/N),rr=R*(1.25+((i*37)%10)/16);
+    nodes.push({x:cx+Math.cos(a)*rr*1.55,y:cy+Math.sin(a)*rr*.72,c:COL[i%COL.length]});}
+  glow(cx,cy,R*1.5,"rgba(138,125,255,.34)");
+  nodes.forEach(function(n,i){
+    ctx.strokeStyle="rgba(56,225,255,.4)";ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(n.x,n.y);ctx.stroke();
+    var m=nodes[(i+1)%N];ctx.strokeStyle="rgba(138,125,255,.30)";
+    ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(m.x,m.y);ctx.stroke();
+    var p=((t*.35)+(i*.17))%1;glow(cx+(n.x-cx)*p,cy+(n.y-cy)*p,13,n.c);
+    glow(n.x,n.y,24,n.c);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(n.x,n.y,4,0,6.283);ctx.fill();});
+  glow(cx,cy,44,"rgba(52,255,178,.8)");ctx.fillStyle="#eafff5";
+  ctx.beginPath();ctx.arc(cx,cy,11+Math.sin(t*3)*2,0,6.283);ctx.fill();
+}
+function waveScene(cx,cy,R){
+  for(var k=0;k<5;k++){ctx.strokeStyle=COL[k];ctx.lineWidth=2.6-k*.3;ctx.globalAlpha=.95-k*.13;
+    ctx.shadowColor=COL[k];ctx.shadowBlur=13;ctx.beginPath();
+    for(var x=0;x<=W;x+=5){var y=cy+Math.sin(x*.016+t*(1.6+k*.35)+k*1.25)*(26+k*13)*Math.sin(x/W*Math.PI);
+      x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=1;}
+  for(var i=0;i<26;i++){var bx=(i/25)*W,bh=Math.abs(Math.sin(t*2.4+i*1.7))*(34+((i*53)%46));
+    ctx.fillStyle=COL[i%COL.length];ctx.globalAlpha=.5;
+    ctx.fillRect(bx-3,H-34-bh,6,bh);ctx.globalAlpha=1;}
+}
+function atomScene(cx,cy,R){
+  glow(cx,cy,R*1.4,"rgba(255,94,168,.30)");
+  for(var k=0;k<4;k++){ctx.save();ctx.translate(cx,cy);ctx.rotate(k*Math.PI/4+t*.14);
+    ctx.strokeStyle=COL[k];ctx.globalAlpha=.8;ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.ellipse(0,0,R*1.9,R*.68,0,0,6.283);ctx.stroke();ctx.globalAlpha=1;
+    for(var s=0;s<2;s++){var a=t*(1.1+k*.22)+s*Math.PI,ex=Math.cos(a)*R*1.9,ey=Math.sin(a)*R*.68;
+      glow(ex,ey,19,COL[k]);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(ex,ey,4,0,6.283);ctx.fill();}
+    ctx.restore();}
+  glow(cx,cy,52,"rgba(255,209,102,.85)");ctx.fillStyle="#fff7e0";
+  ctx.beginPath();ctx.arc(cx,cy,16+Math.sin(t*3.4)*3,0,6.283);ctx.fill();
+}
+function circuitScene(cx,cy,R){
+  ctx.lineWidth=2;
+  for(var i=0;i<14;i++){var y=24+i*((H-48)/13),x0=(i%3)*70+16;
+    ctx.strokeStyle=COL[i%COL.length];ctx.globalAlpha=.55;ctx.beginPath();
+    ctx.moveTo(x0,y);ctx.lineTo(cx-R+((i*67)%90),y);ctx.lineTo(cx-R+((i*67)%90),cy+((i%5)-2)*26);
+    ctx.lineTo(cx,cy+((i%5)-2)*26);ctx.stroke();ctx.globalAlpha=1;
+    var p=((t*.5)+(i*.13))%1;glow(x0+(cx-x0)*p,y,12,COL[i%COL.length]);}
+  var s=R*1.05;ctx.save();ctx.translate(cx,cy);
+  ctx.fillStyle="rgba(8,24,48,.92)";ctx.strokeStyle="#38e1ff";ctx.lineWidth=2.4;
+  ctx.shadowColor="#38e1ff";ctx.shadowBlur=26;
+  ctx.beginPath();ctx.roundRect(-s/2,-s/2,s,s,16);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+  ctx.strokeStyle="rgba(52,255,178,.85)";
+  for(var j=0;j<6;j++){var o=-s/2+12+j*(s-24)/5;
+    ctx.beginPath();ctx.moveTo(o,-s/2);ctx.lineTo(o,-s/2-20);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(o,s/2);ctx.lineTo(o,s/2+20);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-s/2,o);ctx.lineTo(-s/2-20,o);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(s/2,o);ctx.lineTo(s/2+20,o);ctx.stroke();}
+  glow(0,0,s*.62,"rgba(52,255,178,.55)");ctx.fillStyle="#eafff5";
+  ctx.beginPath();ctx.arc(0,0,13+Math.sin(t*3.2)*3,0,6.283);ctx.fill();ctx.restore();
+}
+function codeScene(cx,cy,R){
+  ctx.font="700 17px monospace";ctx.textAlign="center";
+  var glyphs="01<>{}[]();=+-*/#@$%";
+  for(var i=0;i<Math.floor(W/34);i++){var x=20+i*34,sp=44+((i*71)%70),off=(t*sp+i*97)%(H+160);
+    for(var j=0;j<7;j++){var y=off-j*24;if(y<8||y>H-8)continue;
+      ctx.fillStyle=COL[(i+j)%COL.length];ctx.globalAlpha=1-j*.13;
+      ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=j===0?14:0;
+      ctx.fillText(glyphs[(i*7+j+Math.floor(t*2))%glyphs.length],x,y);}}
+  ctx.shadowBlur=0;ctx.globalAlpha=1;glow(cx,cy,R*1.2,"rgba(52,255,178,.26)");
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  var cx=W/2,cy=H/2-8,R=Math.min(W,H)*.27;
+  ({orbit:orbitScene,network:networkScene,wave:waveScene,atom:atomScene,
+    circuit:circuitScene,code:codeScene}[THEME]||networkScene)(cx,cy,R);
+  px.clearRect(0,0,innerWidth,innerHeight);
+  parts.forEach(function(p){p.y-=p.s;p.x+=Math.sin(t*1.4+p.p)*.35;
+    if(p.y<-6){p.y=innerHeight+6;p.x=Math.random()*innerWidth;}
+    px.globalAlpha=.55+.45*Math.sin(t*2.6+p.p);px.fillStyle=p.c;
+    px.shadowColor=p.c;px.shadowBlur=9;
+    px.beginPath();px.arc(p.x,p.y,p.r,0,6.283);px.fill();});
+  px.globalAlpha=1;px.shadowBlur=0;
+}
+function loop(){if(!running)return;t+=.016;draw();raf=requestAnimationFrame(loop);}
+resize();addEventListener("resize",function(){resize();if(reduced)draw();});
+if(reduced){t=1.2;draw();}
+else{loop();
+  document.addEventListener("visibilitychange",function(){
+    running=!document.hidden;if(running)loop();else cancelAnimationFrame(raf);});}
+})();
+</script>
+
+</body>
+</html>
