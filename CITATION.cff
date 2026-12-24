@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "LAB 04 — AI Neural Network Visual Lab (مختبر الشبكات العصبية البصري)"
+abstract: "Interactive bilingual university lab in MURTAZA ENGINEERING & TECHNOLOGY LABS (Artificial Intelligence), by Developer Mortada. Live: https://murtaza-omr.github.io/lab-ai-neural-network/"
+type: software
+authors:
+  - name: "Mortada"
+    alias: "Developer Mortada / المطور مرتضى"
+version: "1.0.0"
+date-released: "2026-12-24"
+url: "https://murtaza-omr.github.io/lab-ai-neural-network/"
+repository-code: "https://github.com/Murtaza-omr/lab-ai-neural-network"
+license: MIT
+keywords:
+  - "MURTAZA ENGINEERING & TECHNOLOGY LABS"
+  - "university lab"
+  - "education"
+  - "bilingual"
